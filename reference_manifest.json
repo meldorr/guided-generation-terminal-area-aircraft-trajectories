@@ -1,0 +1,225 @@
+{
+  "description": "Checksums for the paper's own trained models and fixed generated samples, which live in reference/ and are not in Git. This manifest is in Git, so the payload can be verified after any copy or download.",
+  "seed": 42,
+  "ddpm_weights_to_load": "the 'ema' state dict; the 'model' key holds raw weights that no reported result used",
+  "sample_counts": {
+    "eham": 3448,
+    "lszh": 1394
+  },
+  "note": "generated samples, matched to the validation split size; not recorded validation traffic The motion summaries are the existing analysis the rebuilt motion distributions are checked against.",
+  "files": [
+    {
+      "path": "unconditional/ddpm_eham.pt",
+      "sha256": "18f2645013c63c0d92318a18df10e7e5a13447e15df9fe03138e39a5ad0fb021",
+      "bytes": 268207448,
+      "copied_from": "stages/stage_02_unconditional_ddpm/results/seed_42/production/job17074_0_eham/ckpt_last.pt"
+    },
+    {
+      "path": "unconditional/ddpm_lszh.pt",
+      "sha256": "ef00118e195941010d7ed325030d86bd042c0a4ba89708673d147672a6dcca23",
+      "bytes": 268206552,
+      "copied_from": "stages/stage_02_unconditional_ddpm/results/seed_42/production/job17074_1_lszh/ckpt_last.pt"
+    },
+    {
+      "path": "unconditional/samples_eham.npz",
+      "sha256": "5303912d1b0f4a906e17b32e5283f70d068da35b635d252a383b315cd588d540",
+      "bytes": 10282649,
+      "copied_from": "stages/stage_02_unconditional_ddpm/results/seed_42/production/job17074_0_eham/scores/eham_val_samples.npz",
+      "arrays": {
+        "X": [
+          3448,
+          200,
+          4
+        ]
+      }
+    },
+    {
+      "path": "unconditional/samples_lszh.npz",
+      "sha256": "24c984d84abdd7fac52cb02e4c0161018c41e63bc371e726cfff8a357b78386f",
+      "bytes": 4170318,
+      "copied_from": "stages/stage_02_unconditional_ddpm/results/seed_42/production/job17074_1_lszh/scores/lszh_val_samples.npz",
+      "arrays": {
+        "X": [
+          1394,
+          200,
+          4
+        ]
+      }
+    },
+    {
+      "path": "unconditional/motion_summary_eham.json",
+      "sha256": "407aa64b82a323f87a0a5654a13c00cacb7ce2553bebf573b2ef120b1e9b325c",
+      "bytes": 3520,
+      "copied_from": "stages/stage_02_unconditional_ddpm/figures/stage2_figures_eham.json",
+      "role": "the paper's own 1 Hz Savitzky-Golay motion summaries for recorded validation and unconditional generated traffic"
+    },
+    {
+      "path": "unconditional/motion_summary_lszh.json",
+      "sha256": "3468fab70751886ebe43f091c3a2d3c9f7006dbc5e990b17f3bbdce9bcf696dc",
+      "bytes": 3524,
+      "copied_from": "stages/stage_02_unconditional_ddpm/figures/stage2_figures_lszh.json",
+      "role": "the paper's own 1 Hz Savitzky-Golay motion summaries for recorded validation and unconditional generated traffic"
+    },
+    {
+      "path": "holding/classifier_noisy.pt",
+      "sha256": "fad7d60dbb5943fcd4efc41c567634c1f7e1e52d3e8cdf31ddcb872dafd61514",
+      "bytes": 812213,
+      "copied_from": "stages/stage_03_zurich_holding/results/seed_42/classifier/classifier.pt",
+      "role": "the noisy guidance classifier; guides sampling, never evaluates it"
+    },
+    {
+      "path": "holding/classifier_manifest.json",
+      "sha256": "37bd4f819cf6d1db95f6f65e00df0dae4b5c4f7c645a2700aa98b79d2802e47f",
+      "bytes": 6459,
+      "copied_from": "stages/stage_03_zurich_holding/results/seed_42/classifier/classifier_manifest.json",
+      "role": "its training configuration, selected step and noise-band metrics"
+    },
+    {
+      "path": "holding/sweep_samples.npz",
+      "sha256": "74b18d45452112c4dbce8b7d44829eb8040f89c82d9f8282c564b7bdc07002d0",
+      "bytes": 54210701,
+      "copied_from": "stages/stage_03_zurich_holding/results/seed_42/sweep/sweep_samples.npz",
+      "role": "the fixed holding-guidance sweep, 1,394 samples at each scale",
+      "arrays": {
+        "scale_0": [
+          1394,
+          200,
+          4
+        ],
+        "scale_0.5": [
+          1394,
+          200,
+          4
+        ],
+        "scale_1": [
+          1394,
+          200,
+          4
+        ],
+        "scale_2": [
+          1394,
+          200,
+          4
+        ],
+        "scale_4": [
+          1394,
+          200,
+          4
+        ],
+        "scale_8": [
+          1394,
+          200,
+          4
+        ],
+        "scale_16": [
+          1394,
+          200,
+          4
+        ],
+        "scale_32": [
+          1394,
+          200,
+          4
+        ],
+        "scale_0.1": [
+          1394,
+          200,
+          4
+        ],
+        "scale_0.2": [
+          1394,
+          200,
+          4
+        ],
+        "scale_0.3": [
+          1394,
+          200,
+          4
+        ],
+        "scale_0.4": [
+          1394,
+          200,
+          4
+        ],
+        "scale_0.75": [
+          1394,
+          200,
+          4
+        ]
+      }
+    },
+    {
+      "path": "holding/sweep_manifest.json",
+      "sha256": "b91607457696aa8a4c933026103635be8e3449383b86d9e110edf173affe1657",
+      "bytes": 27114,
+      "copied_from": "stages/stage_03_zurich_holding/results/seed_42/sweep/sweep_manifest.json",
+      "role": "the sweep's generation settings and matched-noise record"
+    },
+    {
+      "path": "holding/evaluator_clean.pt",
+      "sha256": "e78377aa6732374e5f25b04fa0e884de5ce2ebcc9f7c463f6d7fa62ac02d24b3",
+      "bytes": 723213,
+      "copied_from": "analysis/clean_holding_evaluator/clean_classifier.pt",
+      "role": "the separate clean holding evaluator; measures rates, never guides"
+    },
+    {
+      "path": "holding/evaluator_results.json",
+      "sha256": "14ddecd9ca53d78096f47b727401c59f16733f0456b4c64d27af8a9353c97461",
+      "bytes": 8643,
+      "copied_from": "analysis/clean_holding_evaluator/clean_evaluator_results.json",
+      "role": "its architecture, threshold 0.991 and recorded evaluation"
+    },
+    {
+      "path": "holding/evaluator_probabilities.npz",
+      "sha256": "da5ee335d16305fc2acc409df92133bc2d638c07d18cb5bbb165f1798c495fd9",
+      "bytes": 29777,
+      "copied_from": "analysis/clean_holding_evaluator/generated_probabilities.npz",
+      "role": "its saved probabilities for the six reported scales",
+      "arrays": {
+        "scale_0": [
+          1394
+        ],
+        "scale_0.1": [
+          1394
+        ],
+        "scale_0.3": [
+          1394
+        ],
+        "scale_1": [
+          1394
+        ],
+        "scale_4": [
+          1394
+        ],
+        "scale_32": [
+          1394
+        ]
+      }
+    },
+    {
+      "path": "runway/scale_0.npz",
+      "sha256": "41745bc592c51e5fea65740b581cbcf7b06ba0e5d331aec86f357d93d02b8626",
+      "bytes": 10282443,
+      "copied_from": "stages/stage_04_1_eham_runway_tube/results/seed_42/job34541/scale_0/samples.npz"
+    },
+    {
+      "path": "runway/scale_100.npz",
+      "sha256": "bf44c40eae22c77247440e7d495371463c4f93990ffddb72a0ab0ecc5dadc57c",
+      "bytes": 10248733,
+      "copied_from": "stages/stage_04_1_eham_runway_tube/results/seed_42/job34541/scale_100/samples.npz"
+    },
+    {
+      "path": "runway/scale_300.npz",
+      "sha256": "5004bdd3d033012880a8a4c2e73b487c9c00e5145067a26134eb992a9be68672",
+      "bytes": 10239612,
+      "copied_from": "stages/stage_04_1_eham_runway_tube/results/seed_42/job34541/scale_300/samples.npz"
+    },
+    {
+      "path": "runway/scale_800.npz",
+      "sha256": "cddaed721cfbb013a20e378fcba42ad2403cb1ec8d62262b80d9f93b9c25b4d2",
+      "bytes": 10230361,
+      "copied_from": "stages/stage_04_1_eham_runway_tube/results/seed_42/job34541/scale_800/samples.npz"
+    }
+  ],
+  "payload_root": "reference"
+}

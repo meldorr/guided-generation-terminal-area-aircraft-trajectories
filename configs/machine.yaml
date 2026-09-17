@@ -1,0 +1,17 @@
+# Machine-dependent settings for new runs; fixed paper samples stay unchanged.
+# Sampling batch changes noise allocation and can change fresh sample values.
+#
+# If GPU memory forces a smaller training batch, set micro_batch below and
+# leave paper.yaml's batch_size alone: the loop accumulates gradients to keep
+# the paper's effective batch size.
+
+device: auto                 # auto | cpu | cuda | mps
+dataloader_workers: 0
+
+training:
+  micro_batch: null          # null means use the paper batch size directly
+  log_every_epochs: 10
+  checkpoint_every_epochs: 50
+
+sampling:
+  batch: 256                 # how many trajectories to denoise at once

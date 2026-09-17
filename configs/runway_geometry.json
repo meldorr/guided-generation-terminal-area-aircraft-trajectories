@@ -1,0 +1,91 @@
+{
+  "description": "Published EHAM thresholds projected into the prepared-data frame. 18C uses the exact saved generation geometry; other ends use the same frozen projection. No runtime reprojection.",
+  "source": "OurAirports, data/manifests/reference_geometry.json in the research repository",
+  "source_manifest_sha256": "6ccd098c589da78d269e5474639ef570d26ef9be9a0211802dfd43504a1b74ad",
+  "runways": {
+    "22": {
+      "threshold_xy_m": [
+        6171.477574662588,
+        -3191.165626920761
+      ],
+      "heading_deg": 221
+    },
+    "24": {
+      "threshold_xy_m": [
+        4433.419945754473,
+        -4238.936246241034
+      ],
+      "heading_deg": 238
+    },
+    "27": {
+      "threshold_xy_m": [
+        5752.84776225076,
+        -2701.827694276268
+      ],
+      "heading_deg": 267
+    },
+    "04": {
+      "threshold_xy_m": [
+        4840.413997953726,
+        -4705.899248200462
+      ],
+      "heading_deg": 41
+    },
+    "06": {
+      "threshold_xy_m": [
+        1466.801159780213,
+        -6099.050434248396
+      ],
+      "heading_deg": 58
+    },
+    "09": {
+      "threshold_xy_m": [
+        2306.637217615399,
+        -2904.993278898694
+      ],
+      "heading_deg": 87
+    },
+    "18C": {
+      "threshold_xy_m": [
+        1875.0350577465108,
+        -1258.2140526362916
+      ],
+      "heading_deg": 183
+    },
+    "18L": {
+      "threshold_xy_m": [
+        4598.121728890721,
+        -2380.4378185157766
+      ],
+      "heading_deg": 183
+    },
+    "18R": {
+      "threshold_xy_m": [
+        -40.506182136283456,
+        2224.2585672433484
+      ],
+      "heading_deg": 183
+    },
+    "36C": {
+      "threshold_xy_m": [
+        1703.727987197112,
+        -4552.196089065863
+      ],
+      "heading_deg": 3
+    },
+    "36L": {
+      "threshold_xy_m": [
+        -251.18858403296028,
+        -1570.128710006104
+      ],
+      "heading_deg": 3
+    },
+    "36R": {
+      "threshold_xy_m": [
+        4423.183388329219,
+        -5774.688822286796
+      ],
+      "heading_deg": 3
+    }
+  }
+}

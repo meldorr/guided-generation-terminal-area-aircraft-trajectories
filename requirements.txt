@@ -1,0 +1,20 @@
+# Versions this repository has actually been run with, on Python 3.13.9.
+#
+# The paper's models were trained on an A100 with torch 2.6.0+cu124 and
+# numpy 2.4.6; that record is inside each reference checkpoint. Loading those
+# checkpoints and sampling from them works on the versions below, but sampling
+# is not bit-identical across torch builds or devices, which is why rebuilding
+# the paper uses the stored samples rather than fresh ones.
+
+numpy==2.3.4
+torch==2.9.1
+pyyaml==6.0.3
+matplotlib==3.10.7
+scipy==1.16.3
+pytest==9.1.1
+
+# scipy supplies the Savitzky-Golay filter behind the motion analysis and the
+# Gaussian smoothing behind the density curves.
+#
+# pyproj is deliberately absent: nothing here reprojects anything, because the
+# prepared arrays are reused exactly as they are.

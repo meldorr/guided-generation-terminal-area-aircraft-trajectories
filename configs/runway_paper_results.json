@@ -1,0 +1,263 @@
+{
+  "n_test_eham": 3451,
+  "n_test_18c": 659,
+  "conditions": [
+    {
+      "scale": 0,
+      "n": 3448,
+      "ordered_passage": 0.14965197215777262,
+      "at_least_two_points_inside": 0.16415313225058004,
+      "endpoint_compliance": 0.162122969837587,
+      "final_heading_error_deg": {
+        "median": 0.8523744115877889,
+        "p95": 168.10296295266855
+      },
+      "time": {
+        "monotonic_flight_rate": 1,
+        "nonpositive_interval_rate": 0
+      },
+      "occupancy_vs_test_18c": {
+        "grid": "128x128",
+        "extent_km": [
+          [
+            -88.17210156249999,
+            89.96609375
+          ],
+          [
+            -95.63402343749999,
+            82.504171875
+          ]
+        ],
+        "total_variation": 0.5553292621528083,
+        "fraction_outside": {
+          "recorded": 0.000007587253414209627,
+          "generated": 0.00006090487238974429
+        }
+      },
+      "occupancy_vs_all_test": {
+        "grid": "128x128",
+        "extent_km": [
+          [
+            -88.56367968750001,
+            89.983921875
+          ],
+          [
+            -94.21917578125,
+            84.32842578125
+          ]
+        ],
+        "total_variation": 0.07955736921138562,
+        "fraction_outside": {
+          "recorded": 0,
+          "generated": 0.00002465197215772985
+        }
+      },
+      "diversity_m": 54160.64191087667,
+      "median_nn_to_train_m": 1239.5145187884484,
+      "runway_assignment": {
+        "22": 161,
+        "24": 67,
+        "27": 302,
+        "18R": 1677,
+        "18C": 671,
+        "06": 190,
+        "36C": 116,
+        "36R": 115,
+        "UNK": 77,
+        "04": 26,
+        "18L": 26,
+        "09": 20
+      }
+    },
+    {
+      "scale": 100,
+      "n": 3448,
+      "ordered_passage": 0.34657772621809746,
+      "at_least_two_points_inside": 0.37645011600928074,
+      "endpoint_compliance": 0.37529002320185617,
+      "final_heading_error_deg": {
+        "median": 0.542223801478869,
+        "p95": 1.7052569716147976
+      },
+      "time": {
+        "monotonic_flight_rate": 1,
+        "nonpositive_interval_rate": 0
+      },
+      "occupancy_vs_test_18c": {
+        "grid": "128x128",
+        "extent_km": [
+          [
+            -88.17210156249999,
+            89.96609375
+          ],
+          [
+            -95.63402343749999,
+            82.504171875
+          ]
+        ],
+        "total_variation": 0.42531409424741845,
+        "fraction_outside": {
+          "recorded": 0.000007587253414209627,
+          "generated": 0.0000667053364269421
+        }
+      },
+      "occupancy_vs_all_test": {
+        "grid": "128x128",
+        "extent_km": [
+          [
+            -88.56367968750001,
+            89.983921875
+          ],
+          [
+            -94.21917578125,
+            84.32842578125
+          ]
+        ],
+        "total_variation": 0.22808479048071742,
+        "fraction_outside": {
+          "recorded": 0,
+          "generated": 0.00004350348027837292
+        }
+      },
+      "diversity_m": 49534.402683250926,
+      "median_nn_to_train_m": 1236.475260081516,
+      "runway_assignment": {
+        "18R": 1886,
+        "18C": 1562
+      }
+    },
+    {
+      "scale": 300,
+      "n": 3448,
+      "ordered_passage": 0.5646751740139211,
+      "at_least_two_points_inside": 0.619199535962877,
+      "endpoint_compliance": 0.6148491879350348,
+      "final_heading_error_deg": {
+        "median": 0.5887317840576145,
+        "p95": 1.835604910534772
+      },
+      "time": {
+        "monotonic_flight_rate": 1,
+        "nonpositive_interval_rate": 0
+      },
+      "occupancy_vs_test_18c": {
+        "grid": "128x128",
+        "extent_km": [
+          [
+            -88.17210156249999,
+            89.96609375
+          ],
+          [
+            -95.63402343749999,
+            82.504171875
+          ]
+        ],
+        "total_variation": 0.30280581604343215,
+        "fraction_outside": {
+          "recorded": 0.000007587253414209627,
+          "generated": 0.00007540603248257227
+        }
+      },
+      "occupancy_vs_all_test": {
+        "grid": "128x128",
+        "extent_km": [
+          [
+            -88.56367968750001,
+            89.983921875
+          ],
+          [
+            -94.21917578125,
+            84.32842578125
+          ]
+        ],
+        "total_variation": 0.32574792664085395,
+        "fraction_outside": {
+          "recorded": 0,
+          "generated": 0.00004205336426910122
+        }
+      },
+      "diversity_m": 49541.35272998468,
+      "median_nn_to_train_m": 1325.3580076544579,
+      "runway_assignment": {
+        "18C": 2662,
+        "18R": 786
+      }
+    },
+    {
+      "scale": 800,
+      "n": 3448,
+      "ordered_passage": 0.7041763341067285,
+      "at_least_two_points_inside": 0.7711716937354989,
+      "endpoint_compliance": 0.769431554524362,
+      "final_heading_error_deg": {
+        "median": 0.6347007783521974,
+        "p95": 1.9965869124374631
+      },
+      "time": {
+        "monotonic_flight_rate": 1,
+        "nonpositive_interval_rate": 0
+      },
+      "occupancy_vs_test_18c": {
+        "grid": "128x128",
+        "extent_km": [
+          [
+            -88.17210156249999,
+            89.96609375
+          ],
+          [
+            -95.63402343749999,
+            82.504171875
+          ]
+        ],
+        "total_variation": 0.22450638623168767,
+        "fraction_outside": {
+          "recorded": 0.000007587253414209627,
+          "generated": 0.0001885150812065417
+        }
+      },
+      "occupancy_vs_all_test": {
+        "grid": "128x128",
+        "extent_km": [
+          [
+            -88.56367968750001,
+            89.983921875
+          ],
+          [
+            -94.21917578125,
+            84.32842578125
+          ]
+        ],
+        "total_variation": 0.43298009134848436,
+        "fraction_outside": {
+          "recorded": 0,
+          "generated": 0.00013776102088169928
+        }
+      },
+      "diversity_m": 48489.46469981637,
+      "median_nn_to_train_m": 1377.7354679571472,
+      "runway_assignment": {
+        "27": 2,
+        "18C": 3359,
+        "18R": 81,
+        "18L": 5,
+        "06": 1
+      }
+    }
+  ],
+  "recorded_test_reference": {
+    "18C_ordered_passage": 0.9878603945371776,
+    "18C_endpoint_compliance": 0.9802731411229135,
+    "all_test_ordered_passage": 0.18864097363083165,
+    "18C_share_of_test": 0.1909591422776007,
+    "runway_assignment": {
+      "22": 149,
+      "27": 297,
+      "18R": 1689,
+      "18C": 658,
+      "36C": 338,
+      "06": 166,
+      "36R": 154
+    }
+  },
+  "separation_rule": "endpoint compliance is a spatial requirement; the runway assignment is a no-distance-cutoff diagnostic. They are reported separately and are not combined."
+}

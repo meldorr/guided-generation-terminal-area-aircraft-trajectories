@@ -1,0 +1,29 @@
+# Large research artifacts live outside Git. The manifests, checksums and
+# licence notices that describe them are tracked.
+#
+# The order matters: data/** would exclude the airport directories too, and
+# Git does not descend into an excluded directory, so the notices inside them
+# could never be re-included. !data/*/ keeps those directories walkable.
+data/**
+!data/*/
+!data/README.md
+!data/manifest.json
+!data/checksums.sha256
+!data/*/NOTICE.md
+
+# Downloaded paper checkpoints, fixed samples and results
+reference/
+
+# New training, generation and evaluation output
+runs/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local environments and machine-private files
+.venv/
+venv/
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,217 @@
+# The paper's scientific settings. These are fixed: a change here changes the
+# experiment, not its performance. Machine-dependent choices live in
+# configs/machine.yaml; their numerical effects belong to new runs, not the
+# fixed paper reference results.
+
+seed: 42
+airports: [eham, lszh]
+
+data:
+  root: data
+  prepared: "{airport}/{airport}.npz"
+  split: "{airport}/split_{airport}.npz"
+  scaler: "{airport}/scaler_{airport}.json"
+  channels: [x, y, z, t]
+  labels_used: none          # the unconditional prior never sees a label
+
+model:
+  kind: unconditional TCN U-Net
+  in_channels: 4
+  t_len: 200
+  base_channels: 64
+  channel_mults: [1, 2, 4, 8]
+  kernel_size: 3
+  dilations_per_level: [1, 2, 4]
+  time_dim: 256
+  dropout: 0.0
+  parameters: 16729028       # exact, pinned by a test
+
+diffusion:
+  timesteps: 1000
+  beta_schedule: linear
+  beta_start: 1.0e-4
+  beta_end: 2.0e-2
+  parameterisation: epsilon
+  clamp: 10.0
+  sigma_kind: posterior
+  ema_decay: 0.999
+
+training:
+  optimiser: adamw
+  batch_size: 128
+  epochs: 2000
+  weight_decay: 1.0e-4
+  gradient_clip_norm: 1.0
+  lr_schedule: linear warmup to peak over warmup_fraction, then linear decay
+  warmup_fraction: 0.10
+  lr_start: 5.0e-5
+  lr_peak: 5.0e-4
+  lr_end: 1.0e-6
+  select: last checkpoint, EMA weights
+
+sampling:
+  reverse_steps: 1000
+  weights: ema
+  n_samples: match the validation split size
+
+evaluation:
+  occupancy_bins: 120
+  hist_bins: 80
+  edge_percentiles: [0.5, 99.5]
+  edge_pad_fraction: 0.05
+  edges_from: training split only
+  measures: [occupancy, start, duration, altitude]
+  motion: [speed_mps, accel_mps2, turn_rate_dps, vertical_rate_fpm]
+  comparisons: [generated_vs_validation, generated_vs_test, validation_vs_test]
+  diversity_pairs: 20000
+  # The paper's motion analysis. Differencing the stored 200 points is a
+  # different quantity and is kept only to reproduce the sealed diagnostics.
+  motion_processing:
+    resample_hz: 1.0
+    savgol_window_s: 11
+    savgol_order: 3
+    min_turn_speed_mps: 1.0
+  # the stored summaries are percentiles of millions of pooled intervals, so
+  # they are compared at a relative tolerance rather than exactly
+  motion_tolerance: 1.0e-9
+  # endpoint position and endpoint dispersion are deliberately absent: they
+  # are retained diagnostics and the paper reports neither
+
+# The additional unconditional results the paper reports, from the sealed
+# held-out test evaluation. evaluate.py recomputes and compares these too.
+paper_test_results:
+  eham:
+    time_monotonic: 1.0
+    generated_median_nn_m: 1266.0534558202894
+    test_median_nn_m: 1372.2524234789664
+    diversity_generated_m: 53795.270472371405
+    diversity_test_m: 54356.60891097814
+    speed_mps_js: 0.08292472137118255
+    accel_mps2_js: 0.15822226242619436
+    turn_rate_dps_js: 0.3353578594804722
+    vertical_rate_fpm_js: 0.3465447232674016
+  lszh:
+    time_monotonic: 1.0
+    generated_median_nn_m: 1031.490778379975
+    test_median_nn_m: 1212.473977057951
+    diversity_generated_m: 42776.70264537286
+    diversity_test_m: 42703.002066252106
+    speed_mps_js: 0.06986490784044219
+    accel_mps2_js: 0.27031693165274895
+    turn_rate_dps_js: 0.3414603777345664
+    vertical_rate_fpm_js: 0.6104701517093264
+
+substreams:
+  model_init: "model_init/{airport}"
+  dataloader: "dataloader/{airport}/epoch_{epoch}"
+  train_noise: "train_noise/{airport}"
+  generate: "generate/{airport}/val"
+
+reference:
+  root: reference                      # the payload; not in Git
+  manifest: reference_manifest.json    # its checksums; in Git
+  checkpoint: "unconditional/ddpm_{airport}.pt"
+  samples: "unconditional/samples_{airport}.npz"
+  motion_summary: "unconditional/motion_summary_{airport}.json"
+
+runs_root: runs
+
+runway:
+  airport: eham
+  target: 18C
+  scales: [0, 100, 300, 800]
+  n_per_scale: 3448
+  substream: "tube/eham/18c/matched/batch{batch}"
+  original_sampling_batch: 512
+  geometry: configs/runway_geometry.json
+  paper_results: configs/runway_paper_results.json
+  # Loss and evaluation constants are pinned in model/tube.py and its tests.
+  # This is the accepted passage method, not the discarded hard-tail method.
+
+# The paper's reported unconditional table, transcribed from the manuscript.
+# evaluate.py recomputes these from the reference samples and compares.
+paper_table:
+  eham:
+    occupancy: {gv: [.123, .083], gt: [.120, .083], vt: [.107, .066]}
+    start:     {gv: [.215, .163], gt: [.187, .135], vt: [.182, .122]}
+    duration:  {gv: [.087, .072], gt: [.094, .069], vt: [.093, .064]}
+    altitude:  {gv: [.042, .029], gt: [.040, .029], vt: [.013, .011]}
+  lszh:
+    occupancy: {gv: [.158, .099], gt: [.151, .096], vt: [.137, .078]}
+    start:     {gv: [.268, .182], gt: [.263, .175], vt: [.193, .088]}
+    duration:  {gv: [.163, .124], gt: [.136, .100], vt: [.136, .102]}
+    altitude:  {gv: [.053, .047], gt: [.050, .044], vt: [.020, .016]}
+
+# ---------------------------------------------- stage 2: holding --
+holding:
+  airport: lszh
+  # The noisy classifier guides sampling and never scores a sample;
+  # the clean evaluator scores samples and never guides. Two models,
+  # because a classifier asked whether its own gradient worked will
+  # always say yes.
+  guidance_classifier:
+    parameters: 200066
+    width: 96
+    n_layers: 6
+    time_dim: 128
+    steps: 8000
+    batch: 256
+    holding_per_batch: 128
+    lr: 0.0002
+    weight_decay: 0.0001
+    selection: highest validation clean AUPRC; validation only
+    eval_every: 500                     # as the recorded training history shows
+    selected_step: 7000
+    noise_bands:
+      low: [0, 200]
+      medium: [200, 600]
+      high: [600, 1000]
+  clean_evaluator:
+    parameters: 178370
+    width: 96
+    n_layers: 6
+    time_conditioned: false
+    steps: 4000
+    batch: 256
+    lr: 0.0002
+    eval_every: 500                     # as the recorded training history shows
+    selected_step: 2000
+    threshold: 0.991                    # the PAPER evaluator's threshold only
+    threshold_rule: maximum F1 on the validation split
+    # A newly trained evaluator selects its own threshold by the same rule, on
+    # validation alone, and saves it with the weights. 0.991 above belongs to
+    # the paper's evaluator and is not transferable to another one.
+  sweep:
+    scales: [0, 0.1, 0.3, 1, 4, 32]
+    n_per_scale: 1394
+    matched_noise: "batch k of every scale draws from guidance/lszh/val/batch{k}"
+  substreams:
+    guidance: "guidance/lszh/val/batch{batch}"
+    classifier_batches: "clf_batches"
+    classifier_train: "clf_train"
+    clean_batches: "clean_clf/batches"
+    classifier_eval: "clf_eval/{band}"
+    classifier_eval_noise: "clf_eval_noise/{band}"
+
+# The paper's reported holding results, taken from the frozen records.
+holding_paper_results:
+  classifier_validation:
+    clean: {auprc: 0.9915509877394353, auroc: 0.9992460562944634}
+    low: {auprc: 0.9901638850952419, auroc: 0.9990914011753789}
+    medium: {auprc: 0.9352040401261323, auroc: 0.9881044437570884}
+    high: {auprc: 0.34624063037998476, auroc: 0.7328655015981029}
+  classifier_test:
+    clean: {auprc: 0.9998038204772293, auroc: 0.9999807950835414}
+    low: {auprc: 0.9998683366062614, auroc: 0.9999871967223609}
+    medium: {auprc: 0.9556151178729373, auroc: 0.9945778119198515}
+    high: {auprc: 0.28793496643011546, auroc: 0.7278087190320722}
+  clean_evaluator:
+    validation: {auprc: 0.9942824682744673, auroc: 0.9994651510464997, clf_rate: 0.08895265423242468, curated_rate: 0.08751793400286945}
+    test: {auprc: 0.9988479666575638, auroc: 0.9998847705012484, clf_rate: 0.08686288585786073, curated_rate: 0.0882986360373295}
+  holding_rates:          # Table V, by guidance scale
+    '0': 0.09469153515064563
+    '0.1': 0.11692969870875179
+    '0.3': 0.15064562410329985
+    '1': 0.3952654232424677
+    '4': 0.8134863701578192
+    '32': 0.9827833572453372

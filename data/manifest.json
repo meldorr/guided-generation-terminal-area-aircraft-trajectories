@@ -1,0 +1,392 @@
+{
+  "description": "Fixed expectations for the prepared data. The data files themselves are not in Git; this manifest is, so a download or a re-copy can be checked against it.",
+  "seed": 42,
+  "source_repository_at_copy_time": "guided-generation (original research repository)",
+  "verified_against": "the four approved stage freeze records in the research repository; every file matched all four",
+  "licences": {
+    "eham": "CC BY-NC-SA 3.0 -- derived from 4TU 10.4121/20411868.v1",
+    "lszh": "CC0 1.0 -- derived from Code Ocean 10.24433/CO.0357574.v1",
+    "ours": "produced by this work; licence not yet chosen"
+  },
+  "expected": {
+    "eham": {
+      "n_prepared": 34491,
+      "train": 27592,
+      "val": 3448,
+      "test": 3451
+    },
+    "lszh": {
+      "n_prepared": 13939,
+      "train": 11152,
+      "val": 1394,
+      "test": 1393,
+      "holding": 1225,
+      "not_holding": 12713,
+      "unsure": 1
+    },
+    "samples_per_flight": 200,
+    "channels": [
+      "x",
+      "y",
+      "z",
+      "t"
+    ]
+  },
+  "files": [
+    {
+      "path": "eham/eham.npz",
+      "sha256": "7c30b44403a1ded72c53ef84cf4c6b3ce218266e92cd397cd6eaa00d4c42a561",
+      "bytes": 139684529,
+      "role": "prepared EHAM trajectories, 34,491 x 200 x 4 (x, y, z, t)",
+      "licence": "eham",
+      "copied_from": "data/prepared/eham.npz",
+      "copy_verified_against_source": true,
+      "arrays": {
+        "X": {
+          "dtype": "float32",
+          "shape": [
+            34491,
+            200,
+            4
+          ]
+        },
+        "flight_id": {
+          "dtype": "<U13",
+          "shape": [
+            34491
+          ]
+        },
+        "label": {
+          "dtype": "<U4",
+          "shape": [
+            34491
+          ]
+        },
+        "holding": {
+          "dtype": "bool",
+          "shape": [
+            34491
+          ]
+        },
+        "holding_status": {
+          "dtype": "<U11",
+          "shape": [
+            34491
+          ]
+        },
+        "holding_known": {
+          "dtype": "bool",
+          "shape": [
+            34491
+          ]
+        },
+        "latlon": {
+          "dtype": "float32",
+          "shape": [
+            34491,
+            200,
+            2
+          ]
+        },
+        "feature_names": {
+          "dtype": "<U1",
+          "shape": [
+            4
+          ]
+        }
+      }
+    },
+    {
+      "path": "eham/eham_runway_labels.npz",
+      "sha256": "f5870709f5e00e1a61b0b533f67f10d53402283b48af17b813f410f50f8f360b",
+      "bytes": 408456,
+      "role": "runway label, final approach heading and touchdown position per flight",
+      "licence": "eham",
+      "copied_from": "data/prepared/eham_runway_labels.npz",
+      "copy_verified_against_source": true,
+      "arrays": {
+        "flight_id": {
+          "dtype": "<U13",
+          "shape": [
+            34539
+          ]
+        },
+        "runway": {
+          "dtype": "<U4",
+          "shape": [
+            34539
+          ]
+        },
+        "final_heading_deg": {
+          "dtype": "float32",
+          "shape": [
+            34539
+          ]
+        },
+        "touchdown_km": {
+          "dtype": "float32",
+          "shape": [
+            34539,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "path": "eham/holdings_eham.npz",
+      "sha256": "de1b36ebf32eeae3bfd4dc7b00433b1c630a671ca9a13bc0fcbd0588489591a7",
+      "bytes": 151168,
+      "role": "detector holding flags, provenance only",
+      "licence": "eham",
+      "copied_from": "data/prepared/holdings_eham.npz",
+      "copy_verified_against_source": true,
+      "arrays": {
+        "flight_id": {
+          "dtype": "<U13",
+          "shape": [
+            34492
+          ]
+        },
+        "ml_wrapped": {
+          "dtype": "bool",
+          "shape": [
+            34492
+          ]
+        },
+        "ml_unwrapped": {
+          "dtype": "bool",
+          "shape": [
+            34492
+          ]
+        },
+        "geometric": {
+          "dtype": "bool",
+          "shape": [
+            34492
+          ]
+        },
+        "inherited": {
+          "dtype": "bool",
+          "shape": [
+            34492
+          ]
+        }
+      }
+    },
+    {
+      "path": "eham/split_eham.npz",
+      "sha256": "d39dd8b3902cd044a2daf4b3d8c7547caea2cffb1c3305a711c07efe4078f6fd",
+      "bytes": 178432,
+      "role": "seed-42 split membership, stratified by runway",
+      "licence": "eham",
+      "copied_from": "data/splits/seed_42/split_eham.npz",
+      "copy_verified_against_source": true,
+      "arrays": {
+        "flight_id": {
+          "dtype": "<U13",
+          "shape": [
+            34491
+          ]
+        },
+        "split": {
+          "dtype": "<U5",
+          "shape": [
+            34491
+          ]
+        },
+        "stratum": {
+          "dtype": "<U4",
+          "shape": [
+            34491
+          ]
+        },
+        "seed": {
+          "dtype": "int64",
+          "shape": []
+        }
+      }
+    },
+    {
+      "path": "eham/scaler_eham.json",
+      "sha256": "8692aae11ea16d56010ff71ebf7a45fda0b5cddb9fa3867db0eadced018e3527",
+      "bytes": 910,
+      "role": "EHAM scaler, fitted on the training split only",
+      "licence": "ours",
+      "copied_from": "data/splits/seed_42/scaler_eham.json",
+      "copy_verified_against_source": true
+    },
+    {
+      "path": "lszh/lszh.npz",
+      "sha256": "0582673e87221659ce62767ff9f2c37e745716ec20867b987fda875644c3aba0",
+      "bytes": 48240388,
+      "role": "prepared LSZH trajectories, 13,939 x 200 x 4 (x, y, z, t)",
+      "licence": "lszh",
+      "copied_from": "data/prepared/lszh.npz",
+      "copy_verified_against_source": true,
+      "arrays": {
+        "X": {
+          "dtype": "float32",
+          "shape": [
+            13939,
+            200,
+            4
+          ]
+        },
+        "flight_id": {
+          "dtype": "<U14",
+          "shape": [
+            13939
+          ]
+        },
+        "label": {
+          "dtype": "<U7",
+          "shape": [
+            13939
+          ]
+        },
+        "holding": {
+          "dtype": "bool",
+          "shape": [
+            13939
+          ]
+        },
+        "holding_status": {
+          "dtype": "<U11",
+          "shape": [
+            13939
+          ]
+        },
+        "holding_known": {
+          "dtype": "bool",
+          "shape": [
+            13939
+          ]
+        },
+        "latlon": {
+          "dtype": "float32",
+          "shape": [
+            13939,
+            200,
+            2
+          ]
+        },
+        "feature_names": {
+          "dtype": "<U1",
+          "shape": [
+            4
+          ]
+        }
+      }
+    },
+    {
+      "path": "lszh/holding_labels.json",
+      "sha256": "af3b5420ab78ffd1e8ab72b7281a49476066502877e66c38661b5e02d0cb422f",
+      "bytes": 36571,
+      "role": "manually corrected holding labels; the reference labels for LSZH",
+      "licence": "ours",
+      "copied_from": "data/raw/holding_labels.json",
+      "copy_verified_against_source": true
+    },
+    {
+      "path": "lszh/holdings_lszh.npz",
+      "sha256": "00ce494616a5e27af4d08290f7f7cf6abeb9a867b58e701b353fbfadf62929e2",
+      "bytes": 58405,
+      "role": "detector holding flags, provenance only",
+      "licence": "lszh",
+      "copied_from": "data/prepared/holdings_lszh.npz",
+      "copy_verified_against_source": true,
+      "arrays": {
+        "flight_id": {
+          "dtype": "<U14",
+          "shape": [
+            14000
+          ]
+        },
+        "ml_wrapped": {
+          "dtype": "bool",
+          "shape": [
+            14000
+          ]
+        },
+        "ml_unwrapped": {
+          "dtype": "bool",
+          "shape": [
+            14000
+          ]
+        },
+        "geometric": {
+          "dtype": "bool",
+          "shape": [
+            14000
+          ]
+        },
+        "inherited": {
+          "dtype": "bool",
+          "shape": [
+            14000
+          ]
+        }
+      }
+    },
+    {
+      "path": "lszh/split_lszh.npz",
+      "sha256": "bac9d6641243d77aaf48f0f90a817f8fb6de1a2616dc2b17c54ede4c51c1c065",
+      "bytes": 66665,
+      "role": "seed-42 split membership, stratified by flow x holding status",
+      "licence": "lszh",
+      "copied_from": "data/splits/seed_42/split_lszh.npz",
+      "copy_verified_against_source": true,
+      "arrays": {
+        "flight_id": {
+          "dtype": "<U14",
+          "shape": [
+            13939
+          ]
+        },
+        "split": {
+          "dtype": "<U5",
+          "shape": [
+            13939
+          ]
+        },
+        "stratum": {
+          "dtype": "<U14",
+          "shape": [
+            13939
+          ]
+        },
+        "seed": {
+          "dtype": "int64",
+          "shape": []
+        }
+      }
+    },
+    {
+      "path": "lszh/scaler_lszh.json",
+      "sha256": "693f3721f85c2d32e1a6de9c20245ccb99513021907621a9e5524cf81bed816c",
+      "bytes": 910,
+      "role": "LSZH scaler, fitted on the training split only",
+      "licence": "ours",
+      "copied_from": "data/splits/seed_42/scaler_lszh.json",
+      "copy_verified_against_source": true
+    },
+    {
+      "path": "shared/prepared_manifest.json",
+      "sha256": "c473e1dabe7c0244e86421d8554bd8e9ad3f2732dec1e3664be4dcdedfae4f80",
+      "bytes": 9938,
+      "role": "coordinate definitions, units, counts and exclusions for both airports",
+      "licence": "ours",
+      "copied_from": "data/manifests/prepared_manifest.json",
+      "copy_verified_against_source": true
+    },
+    {
+      "path": "shared/splits_manifest.json",
+      "sha256": "da3c0c564cbe0a23b1dcbb4f691c605c581e67a22786baa63d5235753925cbce",
+      "bytes": 7665,
+      "role": "split and scaler provenance record",
+      "licence": "ours",
+      "copied_from": "data/splits/seed_42/manifest.json",
+      "copy_verified_against_source": true
+    }
+  ]
+}
