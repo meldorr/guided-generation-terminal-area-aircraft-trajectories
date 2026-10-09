@@ -27,3 +27,6 @@ venv/
 .env
 .env.*
 .DS_Store
+
+# uv creates this environment locally; its lockfile is tracked.
+.venv/

@@ -25,7 +25,9 @@ stages/
   2_classifier_guidance/ classifier.py, generate.py, evaluate.py
   3_runway_guidance/    generate.py, evaluate.py
 run.sh                  one entry point for local or Slurm execution
-requirements.txt        tested local dependency versions
+pyproject.toml          locked uv environment definition
+uv.lock                 exact resolved dependency versions
+requirements.txt        compatibility list of the runtime packages
 tests/                  automated checks
 reference_manifest.json checksums for the fixed paper artifacts
 reference/              downloaded paper checkpoints and samples; not in Git
@@ -37,24 +39,30 @@ The datasets, `reference/` and `runs/` are excluded from Git.
 
 ## Setup
 
-The pinned requirements were tested with Python 3.13.9 locally. Full GPU runs
-also completed in separate Python 3.10 and 3.11 environments; this does not
-mean that the pinned requirements support those Python versions.
+The supported reproducibility environment is Python 3.13 with
+[uv](https://docs.astral.sh/uv/). The locked environment was tested locally.
+Full GPU runs also completed in separate Python 3.10 and 3.11 environments;
+this does not mean that those Python versions are part of the supported release.
 
 ```sh
-python3.13 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+uv sync --locked
 ```
 
-On a GPU machine, use a CUDA-compatible PyTorch installation and check that
-`torch.cuda.is_available()` returns `True`. The local pinned environment is
-not a lockfile for every CUDA system.
+Use the PyTorch build appropriate for the target GPU and driver, then check
+that `uv run python -c "import torch; print(torch.cuda.is_available())"`
+prints `True`. A dependency lockfile cannot supply an NVIDIA driver or make an
+incompatible CUDA build work. The tested A100 and RTX environments are recorded
+above, but fresh training can still vary across hardware and software.
 
 Before running, place the prepared artifact files at the paths listed in
 `data/manifest.json` and `reference_manifest.json`. The forthcoming 4TU download
-will supply these files. Do not substitute a fresh split or a retrained model
-when reproducing the paper.
+will supply these files. Verify a manual copy or downloaded archive before use:
+
+```sh
+uv run python scripts/verify_artifacts.py
+```
+
+Do not substitute a fresh split or a retrained model when reproducing the paper.
 
 Use `configs/machine.yaml` for device and memory settings. On the tested
 12 GB RTX 3060, training used `micro_batch: 32` and sampling used `batch: 64`.
@@ -66,11 +74,11 @@ allocation in a fresh run.
 ## Run the pipeline
 
 ```sh
-./run.sh local reproduce                         # rebuild fixed paper results
-./run.sh local train --name my-run               # train, generate and evaluate
-./run.sh local train --name my-run --resume       # continue an interrupted run
-./run.sh local reproduce --run my-run            # evaluate a new complete run
-./run.sh local smoke                             # short integration check
+uv run bash run.sh local reproduce                         # rebuild fixed paper results
+uv run bash run.sh local train --name my-run               # train, generate and evaluate
+uv run bash run.sh local train --name my-run --resume       # continue an interrupted run
+uv run bash run.sh local reproduce --run my-run            # evaluate a new complete run
+uv run bash run.sh local smoke                             # short integration check
 ```
 
 `reproduce` does not retrain or generate new trajectories. It rebuilds the
@@ -94,6 +102,27 @@ existing results are not deleted automatically.
 50 steps, then checks generation and evaluation with four samples per scale.
 Sampling uses the reference models because a one-epoch model is not ready to
 generate useful trajectories. This checks integration, not scientific quality.
+
+## Clean-machine acceptance test
+
+Before public release, test the repository from a separate machine and a fresh
+user environment. Do not copy a Python or Conda environment from the development
+machine. The exact procedure is:
+
+```sh
+git clone <repository URL>
+cd guided-generation-terminal-area-aircraft-trajectories
+uv sync --locked
+# Download or copy the released artifacts into data/ and reference/.
+uv run python scripts/verify_artifacts.py
+uv run pytest
+uv run bash run.sh local reproduce
+```
+
+The final command must finish without training or sampling and must rebuild the
+reported tables and figures. On a separate GPU machine, also run
+`uv run bash run.sh local smoke`; this tests a short training, generation and
+resume-safe pipeline without repeating the full 2000-epoch experiments.
 
 ### Slurm / DelftBlue
 
@@ -188,7 +217,7 @@ Important details retained from the original experiments:
 With the data and reference artifacts installed:
 
 ```sh
-python -m pytest tests/ -q
+uv run pytest
 ```
 
 The 186 tests cover data hashes and alignment, splits and scalers, model
