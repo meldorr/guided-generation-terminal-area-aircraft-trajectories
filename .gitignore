@@ -17,6 +17,10 @@ reference/
 # New training, generation and evaluation output
 runs/
 
+# Local 4TU upload bundles. They contain large data and checkpoints and must
+# never enter the public Git history.
+release/
+
 __pycache__/
 *.pyc
 .pytest_cache/
