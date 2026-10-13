@@ -46,7 +46,7 @@ from model import config as C                                       # noqa: E402
 from model.classifier import (CleanTrajectoryClassifier, HOLDING_CLASS,  # noqa: E402
                               TrajectoryClassifier, build_clean, build_noisy,
                               metrics, n_parameters)
-from model.data import load, to_model_space                         # noqa: E402
+from model.data import load, load_paper_evaluation, to_model_space  # noqa: E402
 from model.ddpm import ForwardSchedule                              # noqa: E402
 from model.seeding import substream, torch_generator                # noqa: E402
 
@@ -297,7 +297,11 @@ def main() -> int:
         C.new_output(out / "evaluator_clean.pt")
     airport = cfg["holding"]["airport"]
     parts = ("train", "val", "test") if a.test else ("train", "val")
-    d = load(cfg, airport, ROOT, parts=parts, with_labels=True)
+    # Fixed checkpoint scoring needs only labelled validation/test traffic.
+    # Training and any new model score keep using the complete dataset.
+    d = (load_paper_evaluation(cfg, airport, ROOT, with_labels=True)
+         if reference_mode else
+         load(cfg, airport, ROOT, parts=parts, with_labels=True))
 
     # The forward schedule comes from the configuration, so classifier
     # training does not wait for, or depend on, unconditional training.

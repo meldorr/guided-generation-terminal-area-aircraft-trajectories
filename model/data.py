@@ -11,6 +11,7 @@ in another order would silently reassign every flight if we relied on that.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -105,3 +106,65 @@ def as_the_model_sees_it(X: np.ndarray, scaler: Scaler) -> np.ndarray:
     being imposed on both.
     """
     return scaler.inverse(scaler.transform(X)).astype(np.float64)
+
+
+def load_paper_evaluation(cfg: dict, airport: str, root: Path,
+                          with_labels: bool = False) -> dict:
+    """Load the compact val/test reference shipped with paper artifacts.
+
+    It is enough for the fixed-sample paper figures and distributions.  It is
+    intentionally not a substitute for ``load(..., parts=("train", ...))``:
+    it carries no training flights, so it cannot be used for training or to
+    recompute nearest-neighbour distances to the training set.
+    """
+    manifest_path = root / "paper_evaluation_manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(
+            f"{manifest_path} is missing. Install the version-2 paper-artifacts package.")
+    manifest = json.loads(manifest_path.read_text())
+    bad = []
+    for entry in manifest["files"]:
+        candidate = root / manifest["payload_root"] / entry["path"]
+        if not candidate.is_file() or candidate.stat().st_size != entry["bytes"]:
+            bad.append(entry["path"])
+            continue
+        digest = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        if digest != entry["sha256"]:
+            bad.append(entry["path"])
+    if bad:
+        raise ValueError(
+            "paper evaluation references do not match paper_evaluation_manifest.json: "
+            + ", ".join(bad))
+
+    base = root / cfg["reference"]["root"] / "evaluation"
+    path = base / f"{airport}_val_test.npz"
+    metric_path = base / f"metric_space_{airport}.npz"
+    scaler_path = base / f"scaler_{airport}.json"
+    missing = [p for p in (path, metric_path, scaler_path) if not p.is_file()]
+    if missing:
+        raise FileNotFoundError(
+            "paper evaluation references are missing: "
+            + ", ".join(str(p.relative_to(root)) for p in missing)
+            + ". Install the paper-artifacts package, or install the full "
+              "airport data to run a complete audit.")
+    z = np.load(path, allow_pickle=True)
+    out = {"airport": airport, "scaler": Scaler.read(scaler_path),
+           "paths": {"evaluation": path, "metric_space": metric_path,
+                     "scaler": scaler_path},
+           "prepared_meta": json.loads(str(z["meta_json"])),
+           "parts": {part: np.asarray(z[f"{part}_X"], np.float64)
+                     for part in ("val", "test")},
+           "flight_ids": {part: np.asarray(z[f"{part}_flight_id"]).astype(str)
+                          for part in ("val", "test")}}
+    if with_labels:
+        required = ("holding_status", "holding_known")
+        absent = [name for name in required if f"val_{name}" not in z.files]
+        if absent:
+            raise KeyError(f"paper evaluation subset has no labels: {absent}")
+        out["holding"] = {part: np.asarray(z[f"{part}_holding_status"]).astype(str) == "holding"
+                          for part in ("val", "test")}
+        out["holding_known"] = {part: np.asarray(z[f"{part}_holding_known"], bool)
+                                for part in ("val", "test")}
+    out["labels"] = {part: np.asarray(z[f"{part}_label"]).astype(str)
+                     for part in ("val", "test")}
+    return out

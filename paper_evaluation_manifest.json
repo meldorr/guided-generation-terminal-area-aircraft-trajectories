@@ -1,0 +1,18 @@
+{
+  "description": "Compact recorded validation/test subsets and frozen training-derived histogram edges for paper reproduction. The training split is not included.",
+  "version": 2,
+  "payload_root": "reference",
+  "files": [
+    {"path": "evaluation/eham_val_test.npz", "bytes": 19383560, "sha256": "27d8e537b15b4d5cb7765d225ce1d3f1db3592c4050a2e6d0d7b67e1aba7ccd9"},
+    {"path": "evaluation/lszh_val_test.npz", "bytes": 6502934, "sha256": "7ec1fc7dc65791ed2263f9e77af60067f549eb5202b1c46389b8e4a1d31e3a54"},
+    {"path": "evaluation/metric_space_eham.npz", "bytes": 9291, "sha256": "82fdea8da0f96709cef331c6a547d54fc0ee7c18e7b6d99103535bbc9542bacc"},
+    {"path": "evaluation/metric_space_lszh.npz", "bytes": 8468, "sha256": "37856894bed61b0e8fee1377e59d184409648813cf8866d6f321d26da266ffe1"},
+    {"path": "evaluation/scaler_eham.json", "bytes": 910, "sha256": "8692aae11ea16d56010ff71ebf7a45fda0b5cddb9fa3867db0eadced018e3527"},
+    {"path": "evaluation/scaler_lszh.json", "bytes": 910, "sha256": "693f3721f85c2d32e1a6de9c20245ccb99513021907621a9e5524cf81bed816c"}
+  ],
+  "subsets": [
+    {"airport": "eham", "source_prepared_sha256": "7c30b44403a1ded72c53ef84cf4c6b3ce218266e92cd397cd6eaa00d4c42a561", "source_split_sha256": "d39dd8b3902cd044a2daf4b3d8c7547caea2cffb1c3305a711c07efe4078f6fd", "val_flights": 3448, "test_flights": 3451},
+    {"airport": "lszh", "source_prepared_sha256": "0582673e87221659ce62767ff9f2c37e745716ec20867b987fda875644c3aba0", "source_split_sha256": "bac9d6641243d77aaf48f0f90a817f8fb6de1a2616dc2b17c54ede4c51c1c065", "val_flights": 1394, "test_flights": 1393}
+  ],
+  "full_audit_requires": ["prepared EHAM 4TU record", "prepared LSZH 4TU record"]
+}

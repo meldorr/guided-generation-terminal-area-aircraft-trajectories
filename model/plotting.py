@@ -122,18 +122,21 @@ def occupancy_figure(cfg: dict, report: dict, out_dir: Path, root: Path,
     symmetric colour scale and one labelled colourbar, and each is annotated
     with its total-variation distance.
     """
-    from model.data import load
+    from model.data import load, load_paper_evaluation
     from model.metrics import MetricSpace, occupancy
 
     use_style()
     airports = list(report)
     rows = {}
     for airport in airports:
-        d = load(cfg, airport, root, parts=("train", "val", "test"))
+        d = (load_paper_evaluation(cfg, airport, root) if reference_mode else
+             load(cfg, airport, root, parts=("train", "val", "test")))
         ev = cfg["evaluation"]
-        space = MetricSpace(d["parts"]["train"], ev["occupancy_bins"],
-                            ev["hist_bins"], tuple(ev["edge_percentiles"]),
-                            ev["edge_pad_fraction"])
+        space = (MetricSpace.from_frozen_edges(d["paths"]["metric_space"])
+                 if reference_mode else
+                 MetricSpace(d["parts"]["train"], ev["occupancy_bins"],
+                             ev["hist_bins"], tuple(ev["edge_percentiles"]),
+                             ev["edge_pad_fraction"]))
         generated = np.asarray(
             np.load(root / report[airport]["generated_from"]["path"])["X"],
             np.float64)

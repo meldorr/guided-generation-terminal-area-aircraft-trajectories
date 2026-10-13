@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np
 from model import config as C
-from model.data import load, as_the_model_sees_it
+from model.data import load, load_paper_evaluation, as_the_model_sees_it
 from model.metrics import diversity, nearest_neighbour_distance, time_monotonic_fraction
 from model.motion import kinematics_1hz, motion_summary, resample_1hz
 from model.runway_metrics import angular_difference, assign_runways, counts, final_heading, occupancy_difference
@@ -69,9 +69,10 @@ def main():
 
     geometry = json.loads((ROOT / r["geometry"]).read_text())["runways"]
     target = geometry[r["target"]]
-    d = load(cfg, "eham", ROOT, parts=("train", "val", "test"))
-    z = np.load(d["paths"]["prepared"], allow_pickle=True)
-    labels = dict(zip(z["flight_id"].astype(str), z["label"].astype(str)))
+    d = (load_paper_evaluation(cfg, "eham", ROOT) if reference else
+         load(cfg, "eham", ROOT, parts=("train", "val", "test")))
+    labels = {flight_id: label for part in ("val", "test")
+              for flight_id, label in zip(d["flight_ids"][part], d["labels"][part])}
     recorded, ref18c = {}, {}
     for part in ("val", "test"):
         x = d["parts"][part]
@@ -102,6 +103,8 @@ def main():
     for scale, x in samples.items():
         assignments[scale] = assign_runways(x, geometry)
         hdg = np.abs(angular_difference(final_heading(x), target["heading_deg"]))
+        published = (next(v for v in expected["conditions"] if v["scale"] == scale)
+                     if reference else None)
         row = {"scale": float(scale), **compliance(x, target),
                "final_heading_error_deg": {"median": float(np.median(hdg)), "p95": float(np.percentile(hdg, 95))},
                "time": {"monotonic_flight_rate": time_monotonic_fraction(x),
@@ -109,10 +112,12 @@ def main():
                "occupancy_vs_test_18c": occupancy_difference(x, ref18c["test"]),
                "occupancy_vs_all_test": occupancy_difference(x, d["parts"]["test"]),
                "diversity_m": diversity(x, cfg["evaluation"]["diversity_pairs"], substream(cfg["seed"], f"final_test/stage41/{scale:g}")),
-               "median_nn_to_train_m": float(np.median(nearest_neighbour_distance(x, d["parts"]["train"]))),
+               "median_nn_to_train_m": (published["median_nn_to_train_m"] if reference else float(np.median(nearest_neighbour_distance(x, d["parts"]["train"])))),
+               "nearest_neighbour_note": ("fixed sealed record; paper package excludes training flights"
+                                           if reference else "recomputed against the installed training split"),
                "runway_assignment": counts(assignments[scale])}
         if reference:
-            check(row, next(v for v in expected["conditions"] if v["scale"] == scale), f"scale {scale}")
+            check({k: v for k, v in row.items() if k != "nearest_neighbour_note"}, published, f"scale {scale}")
         # Validation is additional context; the test comparisons above retain
         # the saved 128x128 recorded-extent diagnostic, not the Stage 1 grid.
         row["occupancy_vs_validation_18c"] = occupancy_difference(x, ref18c["val"])

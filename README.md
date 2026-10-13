@@ -54,12 +54,22 @@ prints `True`. A dependency lockfile cannot supply an NVIDIA driver or make an
 incompatible CUDA build work. The tested A100 and RTX environments are recorded
 above, but fresh training can still vary across hardware and software.
 
-Before running, place the prepared artifact files at the paths listed in
-`data/manifest.json` and `reference_manifest.json`. The forthcoming 4TU download
-will supply these files. Verify a manual copy or downloaded archive before use:
+Download the 4TU archives you need, then install them by local file path. The
+installer verifies every archive before copying it into `data/` or `reference/`.
+It never overwrites a different local file:
 
 ```sh
-uv run python scripts/verify_artifacts.py
+uv run python scripts/artifacts.py install /path/to/paper-reproduction-artifacts-v2-4tu.zip
+uv run python scripts/artifacts.py status
+```
+
+The paper-artifacts archive alone is enough for `reproduce`. Install the two
+prepared-data archives as well only when training or independently auditing all
+training-derived metrics:
+
+```sh
+uv run python scripts/artifacts.py install /path/to/eham-prepared-v1-4tu.zip \
+  /path/to/lszh-prepared-v1-4tu.zip
 ```
 
 Do not substitute a fresh split or a retrained model when reproducing the paper.
@@ -75,6 +85,7 @@ allocation in a fresh run.
 
 ```sh
 uv run bash run.sh local reproduce                         # rebuild fixed paper results
+uv run bash run.sh local status                            # say what is installed and runnable
 uv run bash run.sh local train --name my-run               # train, generate and evaluate
 uv run bash run.sh local train --name my-run --resume       # continue an interrupted run
 uv run bash run.sh local reproduce --run my-run            # evaluate a new complete run
@@ -82,10 +93,13 @@ uv run bash run.sh local smoke                             # short integration c
 ```
 
 `reproduce` does not retrain or generate new trajectories. It rebuilds the
-stage measurements, LaTeX tables and result figures from the fixed samples
-and classifiers. It does not compile the manuscript or recreate its static
-architecture diagrams. Outputs go to a new timestamped folder under `runs/`;
-use `--name` to choose an output name.
+stage measurements, LaTeX tables and result figures from the fixed samples,
+classifiers, compact validation/test references, and frozen training-derived
+histogram edges in the paper-artifacts archive. It does not compile the
+manuscript or recreate its static architecture diagrams. It reports the
+paper's nearest-neighbour values from the frozen record: recalculating those
+values needs the full training data. Outputs go to a new timestamped folder
+under `runs/`; use `--name` to choose an output name.
 
 `train` runs the stages sequentially. Models and samples go to `runs/NAME/`;
 evaluation outputs go to `runs/NAME-eval/`. Classifier performance is also
@@ -113,8 +127,9 @@ machine. The exact procedure is:
 git clone <repository URL>
 cd guided-generation-terminal-area-aircraft-trajectories
 uv sync --locked
-# Download or copy the released artifacts into data/ and reference/.
-uv run python scripts/verify_artifacts.py
+# Download the released archives, then give their local paths to the installer.
+uv run python scripts/artifacts.py install /path/to/paper-reproduction-artifacts-v2-4tu.zip
+uv run python scripts/artifacts.py status
 uv run pytest
 uv run bash run.sh local reproduce
 ```

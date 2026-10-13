@@ -92,6 +92,28 @@ class MetricSpace:
         self.kin_edges = {name: edges_from(v[np.isfinite(v)], hist_bins, **kw)
                           for name, v in k.items()}
 
+    @classmethod
+    def from_frozen_edges(cls, path) -> "MetricSpace":
+        """Restore a training-derived ruler without distributing train flights.
+
+        The paper-artifacts deposit contains these edges for the fixed paper
+        evaluation only.  A fresh audit must still construct the ruler from a
+        downloaded training split with :class:`MetricSpace` above.
+        """
+        saved = np.load(path)
+        obj = cls.__new__(cls)
+        obj.x_edges = np.asarray(saved["x_edges"], np.float64)
+        obj.y_edges = np.asarray(saved["y_edges"], np.float64)
+        obj.start_x_edges = np.asarray(saved["start_x_edges"], np.float64)
+        obj.start_y_edges = np.asarray(saved["start_y_edges"], np.float64)
+        obj.z_edges = np.asarray(saved["z_edges"], np.float64)
+        obj.duration_edges = np.asarray(saved["duration_edges"], np.float64)
+        obj.kin_edges = {name: np.asarray(saved[f"kin_{name}"], np.float64)
+                         for name in MOTION}
+        obj.occupancy_bins = len(obj.x_edges) - 1
+        obj.hist_bins = len(obj.z_edges) - 1
+        return obj
+
     def summary(self) -> dict:
         def span(e):
             return [float(e[0]), float(e[-1])]

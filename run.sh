@@ -2,6 +2,7 @@
 # One entry point for the three stages. Run from the repository or elsewhere.
 #
 #   ./run.sh local reproduce                         fixed paper results
+#   ./run.sh local status                            inspect installed artifacts
 #   ./run.sh local reproduce --run new-run            evaluate a new full run
 #   ./run.sh local train --name new-run               all three stages
 #   ./run.sh local train --name new-run --resume       continue safely
@@ -67,8 +68,13 @@ evaluate_all() {
   else
     "$PY" stages/1_unconditional/evaluate.py --name "$output" ${args[@]+"${args[@]}"}
   fi
-  # Training already writes classifier scores; reproduce also rebuilds them.
-  if [ -z "$source" ] || [ "$action" = reproduce ]; then
+  # Training already writes classifier scores; paper reproduction builds them
+  # once.  If a later stage is interrupted, keep this completed result.
+  if [ -f "runs/$output/classifier.json" ]; then
+    check_report "runs/$output/classifier.json"
+    check_outputs "runs/$output/classifier_table.tex"
+    echo "== classifier already evaluated"
+  elif [ -z "$source" ] || [ "$action" = reproduce ]; then
     "$PY" stages/2_classifier_guidance/classifier.py --name "$output" --test ${clf_args[@]+"${clf_args[@]}"}
   fi
   if [ -f "runs/$output/sweep_evaluation.json" ]; then
@@ -152,7 +158,15 @@ reproduce() {
   name="${name:-reproduce-$(date -u +%Y%m%dT%H%M%SZ)}"
   check_name "$name"
   [ -z "$source_run" ] || check_name "$source_run"
-  [ ! -e "runs/$name" ] || die "runs/$name exists; use a new --name"
+  if [ -e "runs/$name" ]; then
+    if [ -f "runs/$name/evaluation.json" ] &&
+       [ -f "runs/$name/classifier.json" ] &&
+       [ -f "runs/$name/sweep_evaluation.json" ] &&
+       [ -f "runs/$name/runway_evaluation.json" ]; then
+      die "runs/$name is already complete; use a new --name"
+    fi
+    echo "== resuming incomplete reproduction in runs/$name"
+  fi
   evaluate_all "$name" "$source_run"
   echo "REPRODUCTION_COMPLETE: runs/$name"
 }
@@ -166,6 +180,10 @@ smoke() {
   "$PY" -c 'import torch; from model import config as C; cfg,m=C.load(); print("Device:",C.device_for(m)); C.verify_reference(cfg)'
   "$PY" -m pytest tests/ -q
   train_local
+}
+
+status() {
+  "$PY" scripts/artifacts.py status
 }
 
 write_sbatch() {
@@ -222,6 +240,7 @@ EOF
 
 case "$mode:$action" in
   local:smoke) smoke ;;
+  local:status) status ;;
   local:train) train_local ;;
   local:reproduce) reproduce ;;
   sbatch:train) write_sbatch ;;

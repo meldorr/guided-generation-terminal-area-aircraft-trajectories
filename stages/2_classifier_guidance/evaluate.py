@@ -35,7 +35,7 @@ import torch                                                        # noqa: E402
 from classifier import predict_clean                                # noqa: E402
 from model import config as C                                       # noqa: E402
 from model.classifier import build_clean                            # noqa: E402
-from model.data import load, to_model_space                         # noqa: E402
+from model.data import load, load_paper_evaluation, to_model_space  # noqa: E402
 from model.data import as_the_model_sees_it                         # noqa: E402
 from model.metrics import (MetricSpace, diversity, js_distance,     # noqa: E402
                            nearest_neighbour_distance, occupancy,
@@ -110,11 +110,18 @@ def main() -> int:
         threshold_source = (f"selected on validation for this evaluator "
                             f"({ck.get('threshold_rule', 'unrecorded rule')})")
 
-    d = load(cfg, airport, ROOT, parts=("train", "val", "test"), with_labels=True)
-    space = MetricSpace(d["parts"]["train"], cfg["evaluation"]["occupancy_bins"],
-                        cfg["evaluation"]["hist_bins"],
-                        tuple(cfg["evaluation"]["edge_percentiles"]),
-                        cfg["evaluation"]["edge_pad_fraction"])
+    # The paper package carries validation/test references plus the frozen
+    # training-derived histogram ruler, not training flights. A mixed sweep or
+    # evaluator is a new analysis and must use the full data record.
+    d = (load_paper_evaluation(cfg, airport, ROOT, with_labels=True)
+         if paper_reproduction else
+         load(cfg, airport, ROOT, parts=("train", "val", "test"), with_labels=True))
+    space = (MetricSpace.from_frozen_edges(d["paths"]["metric_space"])
+             if paper_reproduction else
+             MetricSpace(d["parts"]["train"], cfg["evaluation"]["occupancy_bins"],
+                         cfg["evaluation"]["hist_bins"],
+                         tuple(cfg["evaluation"]["edge_percentiles"]),
+                         cfg["evaluation"]["edge_pad_fraction"]))
     test_field = occupancy(d["parts"]["test"], space)
     curated = {"validation": float(d["holding"]["val"].mean()),
                "test": float(d["holding"]["test"].mean())}
@@ -146,7 +153,8 @@ def main() -> int:
 
         rng = substream(cfg["seed"], f"holding_eval/{scale:g}")
         field = occupancy(traj, space)
-        nn = nearest_neighbour_distance(traj, d["parts"]["train"])
+        nn = (None if paper_reproduction else
+              nearest_neighbour_distance(traj, d["parts"]["train"]))
         row = {
             "n": int(len(traj)),
             "holding_rate": float(holding.mean()),
@@ -161,13 +169,19 @@ def main() -> int:
             "diversity_m": diversity(traj, int(cfg["evaluation"]["diversity_pairs"]),
                                      rng),
             # a screen for near-duplicate copying, not proof of its absence
-            "median_nn_to_train_m": float(np.median(nn)),
+            "median_nn_to_train_m": (None if nn is None else float(np.median(nn))),
+            "nearest_neighbour_note": (
+                "not recomputed: paper package excludes training flights"
+                if nn is None else "recomputed against the installed training split"),
             "time_monotonic_fraction": time_monotonic_fraction(traj),
         }
         rows[key] = row
+        nn_text = ("not bundled" if row["median_nn_to_train_m"] is None
+                   else f"{row['median_nn_to_train_m']:,.0f}")
         print(f"   {scale:>6g} {row['holding_rate']*100:>9.2f}% "
               f"{row['occupancy_vs_test']['js']:>13.3f} "
-              f"{row['diversity_m']:>12,.0f} {row['median_nn_to_train_m']:>9,.0f} "
+              f"{row['diversity_m']:>12,.0f} "
+              f"{nn_text:>9} "
               f"{row['time_monotonic_fraction']*100:>6.1f}%")
 
         if paper_reproduction:

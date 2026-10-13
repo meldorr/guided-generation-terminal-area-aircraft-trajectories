@@ -34,7 +34,8 @@ sys.path.insert(0, str(ROOT))
 import numpy as np                                                  # noqa: E402
 
 from model import config as C                                       # noqa: E402
-from model.data import as_the_model_sees_it, load                   # noqa: E402
+from model.data import (as_the_model_sees_it, load,                 # noqa: E402
+                        load_paper_evaluation)
 from model.metrics import (MetricSpace, distances, diversity,       # noqa: E402
                            nearest_neighbour_distance,
                            time_monotonic_fraction)
@@ -65,16 +66,26 @@ PAIR_KEY = {"gv": "generated_vs_validation", "gt": "generated_vs_test",
             "vt": "validation_vs_test"}
 
 
-def evaluate_airport(cfg: dict, airport: str, generated: np.ndarray) -> dict:
-    d = load(cfg, airport, ROOT, parts=("train", "val", "test"))
+def evaluate_airport(cfg: dict, airport: str, generated: np.ndarray,
+                     paper_reference: bool) -> dict:
+    """Evaluate fixed samples or a fresh run.
+
+    Paper mode uses the compact validation/test reference and frozen bin edges.
+    The two nearest-neighbour values remain the fixed sealed values because
+    their honest recomputation needs the withheld training split.
+    """
+    d = (load_paper_evaluation(cfg, airport, ROOT) if paper_reference else
+         load(cfg, airport, ROOT, parts=("train", "val", "test")))
     ev = cfg["evaluation"]
-    space = MetricSpace(d["parts"]["train"],
-                        occupancy_bins=ev["occupancy_bins"],
-                        hist_bins=ev["hist_bins"],
-                        percentiles=tuple(ev["edge_percentiles"]),
-                        pad_fraction=ev["edge_pad_fraction"])
+    space = (MetricSpace.from_frozen_edges(d["paths"]["metric_space"])
+             if paper_reference else
+             MetricSpace(d["parts"]["train"],
+                         occupancy_bins=ev["occupancy_bins"],
+                         hist_bins=ev["hist_bins"],
+                         percentiles=tuple(ev["edge_percentiles"]),
+                         pad_fraction=ev["edge_pad_fraction"]))
     gen = np.asarray(generated, np.float64)
-    train, val, test = (d["parts"]["train"], d["parts"]["val"], d["parts"]["test"])
+    val, test = d["parts"]["val"], d["parts"]["test"]
     populations = {"generated": gen, "validation": val, "test": test}
 
     # Memorisation and diversity, exactly as the sealed test computed them: the
@@ -82,11 +93,19 @@ def evaluate_airport(cfg: dict, airport: str, generated: np.ndarray) -> dict:
     # whether the model copied what it was shown; and both diversity draws come
     # from one generator in this order, so the pair of numbers is reproducible.
     rng = substream(cfg["seed"], f"final_test/stage2/{airport}")
-    nn_generated = nearest_neighbour_distance(gen, train)
-    nn_test = nearest_neighbour_distance(test, train)
     n_pairs = int(ev["diversity_pairs"])
     diversity_generated = diversity(gen, n_pairs, rng)
     diversity_test = diversity(test, n_pairs, rng)
+    if paper_reference:
+        expected = cfg["paper_test_results"][airport]
+        nn_generated = expected["generated_median_nn_m"]
+        nn_test = expected["test_median_nn_m"]
+        nn_source = "fixed sealed test record; full training split is not in the paper-artifacts package"
+    else:
+        train = d["parts"]["train"]
+        nn_generated = float(np.median(nearest_neighbour_distance(gen, train)))
+        nn_test = float(np.median(nearest_neighbour_distance(test, train)))
+        nn_source = "recomputed against the installed training split"
 
     return {
         "populations": {k: int(len(v)) for k, v in populations.items()},
@@ -102,9 +121,10 @@ def evaluate_airport(cfg: dict, airport: str, generated: np.ndarray) -> dict:
                              "smaller distance than the recorded one would be "
                              "evidence of copying; a comparable or larger one "
                              "rules that out and nothing more."),
-                "generated_median_nn_m": float(np.median(nn_generated)),
-                "test_median_nn_m": float(np.median(nn_test)),
-                "ratio": float(np.median(nn_generated) / np.median(nn_test))},
+                "source": nn_source,
+                "generated_median_nn_m": nn_generated,
+                "test_median_nn_m": nn_test,
+                "ratio": nn_generated / nn_test},
             "diversity": {
                 "n_pairs": n_pairs,
                 "substream": f"final_test/stage2/{airport}",
@@ -275,12 +295,13 @@ def main() -> int:
                 raise SystemExit(f"no samples at {gen_path}")
         generated = np.asarray(np.load(gen_path)["X"], np.float64)
 
-        r = evaluate_airport(cfg, airport, generated)
+        r = evaluate_airport(cfg, airport, generated, reference_mode)
         r["generated_from"] = {"path": str(gen_path.relative_to(ROOT)),
                                "sha256": C.sha256(gen_path),
                                "is_the_paper_sample_set": reference_mode}
 
-        d = load(cfg, airport, ROOT, parts=("val", "test"))
+        d = (load_paper_evaluation(cfg, airport, ROOT) if reference_mode else
+             load(cfg, airport, ROOT, parts=("val", "test")))
         # recorded traffic goes through the float32 round trip the existing
         # analysis used; the generated samples are already stored that way
         populations = {
