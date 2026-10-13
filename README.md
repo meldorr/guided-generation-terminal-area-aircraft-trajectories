@@ -24,6 +24,7 @@ stages/
   1_unconditional/      train.py, generate.py, evaluate.py
   2_classifier_guidance/ classifier.py, generate.py, evaluate.py
   3_runway_guidance/    generate.py, evaluate.py
+paper/figures/          exact figure PDFs from the submitted manuscript
 run.sh                  one entry point for local or Slurm execution
 pyproject.toml          locked uv environment definition
 uv.lock                 exact resolved dependency versions
@@ -36,6 +37,15 @@ runs/                   new outputs; not in Git
 
 Only manifests, documentation and licence notices under `data/` are tracked.
 The datasets, `reference/` and `runs/` are excluded from Git.
+
+## Submitted paper figures
+
+[`paper/figures/`](paper/figures/) contains the exact PDF figures used in the
+submitted manuscript. They are included so that the paper can be viewed from a
+plain GitHub checkout without downloading research artifacts. The data-driven
+results can also be regenerated from the fixed paper artifacts with
+`run.sh local reproduce`; see the figure-folder README for the relationship
+between those regenerated outputs and the final manuscript layout.
 
 ## Setup
 

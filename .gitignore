@@ -21,6 +21,10 @@ runs/
 # never enter the public Git history.
 release/
 
+# Temporary extraction of an Overleaf export used to update the final paper
+# snapshots. The tracked copies belong in paper/figures/ instead.
+.overleaf-final/
+
 __pycache__/
 *.pyc
 .pytest_cache/
