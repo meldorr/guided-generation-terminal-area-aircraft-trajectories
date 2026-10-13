@@ -36,7 +36,8 @@ def load(cfg: dict, airport: str, root: Path, parts=("train", "val"),
     ``test`` is loaded only if it is asked for, so a stage with no business
     looking at it cannot open it by forgetting to exclude it.
 
-    ``with_labels`` additionally returns the curated holding status per flight.
+    ``with_labels`` additionally returns the operational label and curated
+    holding status per flight.
     The unconditional prior must never see it, so it is off by default and the
     holding stage has to ask.
     """
@@ -67,7 +68,8 @@ def load(cfg: dict, airport: str, root: Path, parts=("train", "val"),
     if with_labels:
         status = np.asarray(z["holding_status"]).astype(str)
         known = np.asarray(z["holding_known"], bool)
-        out["holding"], out["holding_known"] = {}, {}
+        labels = np.asarray(z["label"]).astype(str)
+        out["labels"], out["holding"], out["holding_known"] = {}, {}, {}
 
     for part in parts:
         ids = split_fid[split_part == part]
@@ -75,6 +77,7 @@ def load(cfg: dict, airport: str, root: Path, parts=("train", "val"),
         out["parts"][part] = X[idx]
         out["flight_ids"][part] = ids
         if with_labels:
+            out["labels"][part] = labels[idx]
             out["holding"][part] = status[idx] == "holding"
             out["holding_known"][part] = known[idx]
     return out

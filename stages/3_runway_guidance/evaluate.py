@@ -70,7 +70,7 @@ def main():
     geometry = json.loads((ROOT / r["geometry"]).read_text())["runways"]
     target = geometry[r["target"]]
     d = (load_paper_evaluation(cfg, "eham", ROOT) if reference else
-         load(cfg, "eham", ROOT, parts=("train", "val", "test")))
+         load(cfg, "eham", ROOT, parts=("train", "val", "test"), with_labels=True))
     labels = {flight_id: label for part in ("val", "test")
               for flight_id, label in zip(d["flight_ids"][part], d["labels"][part])}
     recorded, ref18c = {}, {}
