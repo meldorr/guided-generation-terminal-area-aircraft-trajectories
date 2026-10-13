@@ -163,6 +163,7 @@ def check_motion_against_existing(cfg: dict, airport: str,
     stored = json.loads(path.read_text())
     recorded = stored["kinematic_statistics_smoothed"]
     tol = float(cfg["evaluation"]["motion_tolerance"])
+    absolute_tolerances = cfg["evaluation"].get("motion_absolute_tolerances", {})
     pairs = {"recorded validation": "recorded", "generated": "generated"}
 
     rows = []
@@ -172,11 +173,18 @@ def check_motion_against_existing(cfg: dict, airport: str,
                 a = summaries[ours]["statistics"][key][stat]
                 b = recorded[key][theirs][stat]
                 scale = max(abs(b), 1e-12)
+                absolute_difference = abs(a - b)
+                absolute_tolerance = float(absolute_tolerances.get(key, 0.0))
+                allowed_difference = absolute_tolerance + tol * scale
                 rows.append({"population": ours, "quantity": key,
                              "statistic": stat, "recomputed": a,
                              "existing": b,
-                             "relative_difference": abs(a - b) / scale,
-                             "agrees": abs(a - b) <= tol * scale})
+                             "absolute_difference": absolute_difference,
+                             "relative_difference": absolute_difference / scale,
+                             "absolute_tolerance": absolute_tolerance,
+                             "relative_tolerance": tol,
+                             "allowed_difference": allowed_difference,
+                             "agrees": absolute_difference <= allowed_difference})
     # the resampling guard should keep every flight, as it did originally
     rows.append({"population": "recorded validation", "quantity": "n_resampled",
                  "statistic": "count",
@@ -367,7 +375,15 @@ def main() -> int:
             bad_motion = [c for c in r["motion_check"] if not c["agrees"]]
             n_m = len(r["motion_check"])
             print(f"   motion against the existing analysis: "
-                  f"{n_m - len(bad_motion)}/{n_m} reproduce")
+                  f"{n_m - len(bad_motion)}/{n_m} agree within numerical tolerances")
+            roundoff = [c for c in r["motion_check"]
+                        if c.get("absolute_difference", 0) >
+                        c.get("relative_tolerance", 0) * max(abs(c["existing"]), 1e-12)
+                        and c["agrees"]]
+            if roundoff:
+                worst = max(c["absolute_difference"] for c in roundoff)
+                print(f"   signed turn-rate rounding: {len(roundoff)} summaries, "
+                      f"maximum difference {worst:.3g} deg/s; details in evaluation.json")
             failures += [f"{airport} motion {c['population']} {c['quantity']} "
                          f"{c['statistic']}: {c['recomputed']!r} vs existing "
                          f"{c['existing']!r}" for c in bad_motion]

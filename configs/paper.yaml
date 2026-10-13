@@ -74,6 +74,12 @@ evaluation:
   # the stored summaries are percentiles of millions of pooled intervals, so
   # they are compared at a relative tolerance rather than exactly
   motion_tolerance: 1.0e-9
+  # Absolute tolerance in deg/s for signed turn-rate summaries only. At an
+  # almost exact 180-degree reversal, rounding can change unwrap's chosen sign
+  # on different CPUs and shift pooled quantiles by a few rank positions.
+  # The separate-Mac/Linux check found a maximum shift of 2.4e-5 deg/s.
+  motion_absolute_tolerances:
+    turn_rate_dps: 1.0e-4
   # endpoint position and endpoint dispersion are deliberately absent: they
   # are retained diagnostics and the paper reports neither
 

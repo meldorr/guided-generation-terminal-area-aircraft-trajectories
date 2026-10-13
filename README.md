@@ -210,6 +210,16 @@ the EHAM start JS 0.214491 and LSZH start TV 0.181492 were printed as .215 and
 .182 after rounding first to four decimals. The exported table rounds directly
 to .214 and .181; these differences are reported explicitly.
 
+Signed turn-rate summaries can differ slightly between Mac and Linux even with
+identical input files and library versions. Tiny smoothing differences can
+change the sign chosen at an almost exact 180-degree heading reversal. In the
+separate-machine check, one or two intervals among millions switched sign;
+the largest change in a reported median or percentile was 0.000024 deg/s.
+These summaries use an absolute tolerance of 0.0001 deg/s, alongside the
+existing relative tolerance. Other motion summaries keep their original
+checks, and resampled-flight counts must still match exactly. Every measured
+difference and its acceptance limit is saved in `evaluation.json`.
+
 Fresh training is not guaranteed to reproduce the same weights or values
 across devices, software versions or batching choices. Full runs completed
 on RTX 3060 and A100. At runway scale 800:
@@ -260,7 +270,7 @@ With the data and reference artifacts installed:
 uv run pytest
 ```
 
-The 191 tests cover data hashes and alignment, splits and scalers, model
+The 197 tests cover data hashes and alignment, splits and scalers, model
 structure, metrics, guidance, accumulation, interruption/resume, output
 protection, launcher behaviour and plot layout. Fixed-reference reproduction
 and short all-stage execution have also been checked; full stages completed
