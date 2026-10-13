@@ -142,6 +142,27 @@ def n_parameters(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
 
 
+def compare_holding_probabilities(prob, reference, threshold: float) -> dict:
+    """Check the paper's decisions while recording numerical score drift.
+
+    Different inference backends can shift float32 probabilities without
+    changing any decision. The paper reports the thresholded holding rate;
+    every flight's decision must still agree, including when rates alone match.
+    """
+    p, r = np.asarray(prob, np.float64), np.asarray(reference, np.float64)
+    if p.shape != r.shape or p.ndim != 1 or not p.size:
+        raise ValueError("holding probability arrays must be nonempty and aligned")
+    for values in (p, r):
+        if not np.isfinite(values).all() or ((values < 0) | (values > 1)).any():
+            raise ValueError("holding probabilities must be finite and in [0, 1]")
+    return {
+        "max_difference_from_saved_probabilities": float(np.abs(p - r).max()),
+        "mean_difference_from_saved_probabilities": float(np.abs(p - r).mean()),
+        "decision_mismatches": int(((p >= threshold) != (r >= threshold)).sum()),
+        "n_decisions_checked": int(p.size),
+    }
+
+
 # ------------------------------------------------------------- scoring -----
 def auroc(y: np.ndarray, p: np.ndarray) -> float:
     """Area under the ROC curve, by the rank identity, with ties averaged."""

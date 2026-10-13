@@ -57,7 +57,7 @@ def figsize(width: str = "single", ratio: float = DEFAULT_RATIO,
 RC: dict[str, Any] = {
     # --- fonts: embedded TrueType, never Type 3 -------------------------
     "font.family": "serif",
-    "font.serif": ["STIX Two Text", "DejaVu Serif", "Times New Roman"],
+    "font.serif": ["STIX Two Text", "STIXGeneral", "DejaVu Serif", "Times New Roman"],
     "mathtext.fontset": "stix",
     "pdf.fonttype": 42,
     "ps.fonttype": 42,

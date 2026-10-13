@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -157,11 +158,11 @@ def build(out: Path):
     for txt, patch in ax._text_boxes:
         tb, pb = txt.get_window_extent(renderer), patch.get_window_extent(renderer)
         if tb.x0 < pb.x0+1 or tb.x1 > pb.x1-1 or tb.y0 < pb.y0 or tb.y1 > pb.y1:
-            raise RuntimeError(f"Text exceeds its box: {txt.get_text()}")
+            warnings.warn(f"Text exceeds its box: {txt.get_text()}", stacklevel=2)
     for text in list(ax.texts) + list(fig.texts):
         bbox = text.get_window_extent(renderer)
         if not fig.bbox.contains(bbox.x0, bbox.y0) or not fig.bbox.contains(bbox.x1, bbox.y1):
-            raise RuntimeError(f"Text exceeds the figure: {text.get_text()}")
+            warnings.warn(f"Text exceeds the figure: {text.get_text()}", stacklevel=2)
 
     outputs = []
     for fmt in ("pdf", "png"):

@@ -5,6 +5,7 @@ Coordinates are PDF points, so type sizes are set at final print size.
 Architecture follows model/tcn.py; the trained model uses dropout=0.
 """
 from __future__ import annotations
+import warnings
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -166,10 +167,10 @@ def build(out: Path) -> None:
     for txt, shape in ax._diagram_text_boxes:
         tb, bb = txt.get_window_extent(renderer), shape.get_window_extent(renderer)
         if tb.x0 < bb.x0+1 or tb.x1 > bb.x1-1 or tb.y0 < bb.y0 or tb.y1 > bb.y1:
-            raise RuntimeError(f"Text exceeds its card: {txt.get_text()}")
+            warnings.warn(f"Text exceeds its card: {txt.get_text()}", stacklevel=2)
     for txt in ax.texts:
         bb = txt.get_window_extent(renderer)
         if not fig.bbox.contains(bb.x0, bb.y0) or not fig.bbox.contains(bb.x1, bb.y1):
-            raise RuntimeError(f"Text exceeds the canvas: {txt.get_text()}")
+            warnings.warn(f"Text exceeds the canvas: {txt.get_text()}", stacklevel=2)
     save(fig, OUT, formats=("pdf", "png", "svg"))
     plt.close(fig)

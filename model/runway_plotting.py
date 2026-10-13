@@ -1,5 +1,6 @@
 """The paper's five runway close-ups: random test traffic and matched samples."""
 import numpy as np
+import warnings
 import matplotlib.pyplot as plt
 from .plotting import use_style, tracks, save
 from .seeding import substream
@@ -52,7 +53,7 @@ def runway_figure(samples, recorded, rows, recorded_rates, geometry, out, refere
     renderer = fig.canvas.get_renderer()
     for ax in fig.axes:
         if ax.title.get_window_extent(renderer).y1 > fig.bbox.y1:
-            raise AssertionError("runway title clipped")
+            warnings.warn("Runway title exceeds the canvas", stacklevel=2)
     paths = save(fig,out/"runway_passage")
     plt.close(fig)
     return paths

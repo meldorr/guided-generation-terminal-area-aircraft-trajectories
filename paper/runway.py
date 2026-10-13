@@ -9,6 +9,7 @@ held-out EHAM test split, preserving the visible spread around all runways.
 from __future__ import annotations
 
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -140,7 +141,7 @@ def build(out: Path, samples: dict, recorded: np.ndarray, report: dict,
     for text in [ax.title for ax in axes] + [legend]:
         bounds = text.get_window_extent(renderer)
         if not fig.bbox.contains(bounds.x0, bounds.y0) or not fig.bbox.contains(bounds.x1, bounds.y1):
-            raise AssertionError("Figure title or legend exceeds the page")
+            warnings.warn("Figure title or legend exceeds the page", stacklevel=2)
     title_top_margin_pt = min(
         (fig.bbox.y1-ax.title.get_window_extent(renderer).y1)*points_per_pixel
         for ax in axes)

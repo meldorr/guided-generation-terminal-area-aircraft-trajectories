@@ -204,7 +204,7 @@ missing ones with `--scales`. Full evaluation expects scales 0, 100, 300 and
 ## Reproducibility and interpretation
 
 The fixed artifacts reproduce the stored numerical analyses: all 48
-unconditional table values, the classifier scores, all six holding rates and
+unconditional table values, the clean classifier scores, all six holding rates and
 101 runway comparison values. Two manuscript entries use double rounding:
 the EHAM start JS 0.214491 and LSZH start TV 0.181492 were printed as .215 and
 .182 after rounding first to four decimals. The exported table rounds directly
@@ -219,6 +219,20 @@ These summaries use an absolute tolerance of 0.0001 deg/s, alongside the
 existing relative tolerance. Other motion summaries keep their original
 checks, and resampled-flight counts must still match exactly. Every measured
 difference and its acceptance limit is saved in `evaluation.json`.
+
+Classifier scores for the low, medium and high noise bands use newly drawn
+noise. PyTorch draws differ between CPU, CUDA and MPS even with the same seed,
+so these scores are a new noise evaluation. The exported classifier table uses
+the scores actually measured on the current machine, and its noisy rows can
+differ from the published table. These differences are saved separately in
+`classifier.json`; the original published values remain in `configs/paper.yaml`.
+Clean classifier scores are still checked against their recorded values.
+
+The holding-sweep check requires every generated flight's holding decision to
+match the saved reference, as well as all six published rates. Raw float32
+probabilities can differ between inference backends; their maximum and mean
+differences are retained as diagnostics. On the independent Linux machine,
+all 8,364 decisions matched, with a maximum probability difference of 0.00129.
 
 Fresh training is not guaranteed to reproduce the same weights or values
 across devices, software versions or batching choices. Full runs completed

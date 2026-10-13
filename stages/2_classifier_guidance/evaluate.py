@@ -34,7 +34,7 @@ import torch                                                        # noqa: E402
 
 from classifier import predict_clean                                # noqa: E402
 from model import config as C                                       # noqa: E402
-from model.classifier import build_clean                            # noqa: E402
+from model.classifier import build_clean, compare_holding_probabilities  # noqa: E402
 from model.data import load, load_paper_evaluation, to_model_space  # noqa: E402
 from model.data import as_the_model_sees_it                         # noqa: E402
 from model.metrics import (MetricSpace, diversity, js_distance,     # noqa: E402
@@ -193,11 +193,18 @@ def main() -> int:
                     failures.append(f"scale {scale:g} rate: "
                                     f"{row['holding_rate']!r} vs {reported!r}")
             if key in stored_probs.files:
-                delta = float(np.abs(p - np.asarray(stored_probs[key])).max())
-                row["max_difference_from_saved_probabilities"] = delta
-                if delta > 1e-6:
-                    failures.append(f"scale {scale:g} probabilities differ by "
-                                    f"{delta:.3g}")
+                comparison = compare_holding_probabilities(p, stored_probs[key], threshold)
+                row.update(comparison)
+                if comparison["decision_mismatches"]:
+                    failures.append(f"scale {scale:g}: "
+                                    f"{comparison['decision_mismatches']} holding decisions differ")
+
+    if paper_reproduction:
+        checked = sum(row.get("n_decisions_checked", 0) for row in rows.values())
+        changed = sum(row.get("decision_mismatches", 0) for row in rows.values())
+        drift = max(row.get("max_difference_from_saved_probabilities", 0) for row in rows.values())
+        print(f"\n  holding decisions: {checked - changed}/{checked} match the saved reference; "
+              f"maximum probability difference {drift:.3g} (diagnostic)")
 
     np.savez_compressed(C.new_output(out / "evaluator_probabilities.npz"),
                         **probs_out)
