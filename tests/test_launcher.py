@@ -80,6 +80,9 @@ def test_smoke_names_a_fresh_run_each_time():
 
 # ---------------------------------------------------------------- resume ---
 def completed_pipeline(name, d):
+    import hashlib
+    import json
+    from scripts.make_paper_figures import DIAGRAMS, RESULTS
     for airport in ("eham", "lszh"):
         (d / f"generate_{airport}.json").write_text("{}")
     for filename in ("classifier.json", "sweep.json"):
@@ -94,6 +97,16 @@ def completed_pipeline(name, d):
         (ev / filename).write_text("{}")
     for filename in ("unconditional_table.tex", "holding_sweep_table.tex", "runway_sweep_table.tex", "evaluator_probabilities.npz"):
         (ev / filename).touch()
+    figures = ev / "paper_figures"
+    figures.mkdir()
+    files = []
+    for stem in DIAGRAMS + RESULTS:
+        for ext in ("pdf", "png"):
+            p = figures / f"{stem}.{ext}"
+            p.touch()
+            files.append({"path": p.name, "sha256": hashlib.sha256(b"").hexdigest()})
+    (figures / "figure_manifest.json").write_text(json.dumps({
+        "mode": f"run {name}", "figure_stems": list(DIAGRAMS + RESULTS), "files": files}))
 
 
 def test_a_finished_airport_is_not_retrained(run_dir):
@@ -228,7 +241,8 @@ with open({str(log)!r},"a") as f: f.write(json.dumps(sys.argv[1:])+"\\n")
     calls = [json.loads(line) for line in log.read_text().splitlines()]
     assert [c[0] for c in calls] == [
         "stages/1_unconditional/evaluate.py", "stages/2_classifier_guidance/classifier.py",
-        "stages/2_classifier_guidance/evaluate.py", "stages/3_runway_guidance/evaluate.py"]
+        "stages/2_classifier_guidance/evaluate.py", "stages/3_runway_guidance/evaluate.py",
+        "scripts/make_paper_figures.py"]
     assert all("--train" not in c for c in calls)
     assert all(("--run" in c) == bool(source) for c in calls)
     assert "--test" in calls[1]
@@ -250,14 +264,15 @@ with open({str(log)!r},"a") as f: f.write(json.dumps(sys.argv[1:])+"\\n")
                        capture_output=True, text=True, env={**os.environ, "PYTHON": str(fake)})
     assert p.returncode == 0, p.stderr
     calls = [json.loads(line) for line in log.read_text().splitlines()]
-    assert len(calls) == 10
+    assert len(calls) == 11
     assert sum(c[0].endswith("train.py") for c in calls) == 2
     assert sum(c[0].endswith("classifier.py") and "--train" in c for c in calls) == 1
     generators = [c for c in calls if c[0].endswith("generate.py")]
     assert len(generators) == 4
     assert all("--reference" not in c and c[c.index("--run")+1] == name for c in generators)
-    assert [c[0] for c in calls[-3:]] == ["stages/1_unconditional/evaluate.py",
-        "stages/2_classifier_guidance/evaluate.py", "stages/3_runway_guidance/evaluate.py"]
+    assert [c[0] for c in calls[-4:]] == ["stages/1_unconditional/evaluate.py",
+        "stages/2_classifier_guidance/evaluate.py", "stages/3_runway_guidance/evaluate.py",
+        "scripts/make_paper_figures.py"]
 
 
 def test_a_partial_generation_is_not_silently_skipped(run_dir):

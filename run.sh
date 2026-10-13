@@ -91,6 +91,7 @@ evaluate_all() {
   else
     "$PY" stages/3_runway_guidance/evaluate.py --name "$output" ${args[@]+"${args[@]}"}
   fi
+  "$PY" scripts/make_paper_figures.py --name "$output" ${args[@]+"${args[@]}"}
 }
 
 train_local() {
@@ -162,7 +163,8 @@ reproduce() {
     if [ -f "runs/$name/evaluation.json" ] &&
        [ -f "runs/$name/classifier.json" ] &&
        [ -f "runs/$name/sweep_evaluation.json" ] &&
-       [ -f "runs/$name/runway_evaluation.json" ]; then
+       [ -f "runs/$name/runway_evaluation.json" ] &&
+       [ -f "runs/$name/paper_figures/figure_manifest.json" ]; then
       die "runs/$name is already complete; use a new --name"
     fi
     echo "== resuming incomplete reproduction in runs/$name"

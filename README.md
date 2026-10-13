@@ -24,7 +24,8 @@ stages/
   1_unconditional/      train.py, generate.py, evaluate.py
   2_classifier_guidance/ classifier.py, generate.py, evaluate.py
   3_runway_guidance/    generate.py, evaluate.py
-paper/figures/          exact figure PDFs from the submitted manuscript
+paper/                  original figure drawing code and small illustration assets
+  figures/              exact figure PDFs from the submitted manuscript
 run.sh                  one entry point for local or Slurm execution
 pyproject.toml          locked uv environment definition
 uv.lock                 exact resolved dependency versions
@@ -43,9 +44,9 @@ The datasets, `reference/` and `runs/` are excluded from Git.
 [`paper/figures/`](paper/figures/) contains the exact PDF figures used in the
 submitted manuscript. They are included so that the paper can be viewed from a
 plain GitHub checkout without downloading research artifacts. The data-driven
-results can also be regenerated from the fixed paper artifacts with
-`run.sh local reproduce`; see the figure-folder README for the relationship
-between those regenerated outputs and the final manuscript layout.
+results and all three method diagrams are rebuilt with `run.sh local reproduce`.
+The seven manuscript PDFs and PNG previews go to `runs/NAME/paper_figures/`,
+using the original drawing code, layout, colours, and sample selection.
 
 ## Setup
 
@@ -105,8 +106,9 @@ uv run bash run.sh local smoke                             # short integration c
 `reproduce` does not retrain or generate new trajectories. It rebuilds the
 stage measurements, LaTeX tables and result figures from the fixed samples,
 classifiers, compact validation/test references, and frozen training-derived
-histogram edges in the paper-artifacts archive. It does not compile the
-manuscript or recreate its static architecture diagrams. It reports the
+histogram edges in the paper-artifacts archive. It also rebuilds all seven
+manuscript figures, including the method diagrams and the combined guided
+motion panel. It does not compile the manuscript. It reports the
 paper's nearest-neighbour values from the frozen record: recalculating those
 values needs the full training data. Outputs go to a new timestamped folder
 under `runs/`; use `--name` to choose an output name.
@@ -115,6 +117,19 @@ under `runs/`; use `--name` to choose an output name.
 evaluation outputs go to `runs/NAME-eval/`. Classifier performance is also
 saved alongside its checkpoints. A new run uses its own models and clean
 evaluator threshold, and its results are labelled as new experiments.
+Its manuscript-format result figures use the new samples and measured rates;
+the method diagrams keep the fixed illustrations shown in the paper.
+
+To rebuild only the method diagrams without downloading any data, use:
+
+```sh
+uv run python scripts/make_paper_figures.py --name diagrams --diagrams-only
+```
+
+To add the manuscript figures to an existing completed evaluation, use
+`uv run python scripts/make_paper_figures.py --name EVALUATION_NAME`.
+Add `--run RUN_NAME` when that evaluation used new samples. PDF file hashes
+may differ across rendering environments even when the plotted content agrees.
 
 `--resume` restores interrupted DDPM training and keeps completed outputs.
 Completed classifier checkpoints are reused; an interrupted classifier with
@@ -245,7 +260,7 @@ With the data and reference artifacts installed:
 uv run pytest
 ```
 
-The 186 tests cover data hashes and alignment, splits and scalers, model
+The 191 tests cover data hashes and alignment, splits and scalers, model
 structure, metrics, guidance, accumulation, interruption/resume, output
 protection, launcher behaviour and plot layout. Fixed-reference reproduction
 and short all-stage execution have also been checked; full stages completed
