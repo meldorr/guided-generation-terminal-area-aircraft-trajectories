@@ -96,6 +96,7 @@ allocation in a fresh run.
 
 ```sh
 uv run bash run.sh local reproduce                         # rebuild fixed paper results
+uv run bash run.sh local generate --name checkpoint-run    # generate from paper models, then evaluate
 uv run bash run.sh local status                            # say what is installed and runnable
 uv run bash run.sh local train --name my-run               # train, generate and evaluate
 uv run bash run.sh local train --name my-run --resume       # continue an interrupted run
@@ -119,6 +120,15 @@ saved alongside its checkpoints. A new run uses its own models and clean
 evaluator threshold, and its results are labelled as new experiments.
 Its manuscript-format result figures use the new samples and measured rates;
 the method diagrams keep the fixed illustrations shown in the paper.
+
+`generate` uses the paper's existing DDPMs and guidance classifier to create
+new unconditional samples and both guidance sweeps, then evaluates them using
+the paper's clean evaluator and its threshold. It performs no training.
+Samples go to `runs/NAME/`, and results and manuscript figures go to
+`runs/NAME-eval/`. Full prepared data are needed for the fresh-sample evaluation.
+Existing completed samples are kept if the command is repeated with the same
+name. Sampling can vary across machines and batch sizes, so this checks the
+generation procedure rather than requiring exact copies of the stored samples.
 
 To rebuild only the method diagrams without downloading any data, use:
 

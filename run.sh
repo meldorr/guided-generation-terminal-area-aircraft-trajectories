@@ -2,6 +2,7 @@
 # One entry point for the three stages. Run from the repository or elsewhere.
 #
 #   ./run.sh local reproduce                         fixed paper results
+#   ./run.sh local generate --name checkpoint-run    sample paper models, then evaluate
 #   ./run.sh local status                            inspect installed artifacts
 #   ./run.sh local reproduce --run new-run            evaluate a new full run
 #   ./run.sh local train --name new-run               all three stages
@@ -16,7 +17,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 PY="${PYTHON:-python3}"
-usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
+usage() { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
 die() { echo "$*" >&2; exit 1; }
 [ "$#" -ge 2 ] || usage
 mode="$1"; action="$2"; shift 2
@@ -54,12 +55,16 @@ if bad: raise SystemExit("Existing evaluation failed: "+str(bad))' "$1"
 }
 
 evaluate_all() {
-  local output="$1" source="${2:-}"
+  local output="$1" source="${2:-}" paper_models="${3:-0}"
   local args=() clf_args=() holding_args=()
   if [ -n "$source" ]; then
     args=(--run "$source")
     clf_args=(--run "$source")
     holding_args=(--run "$source" --evaluator "$source")
+    if [ "$paper_models" -eq 1 ]; then
+      clf_args=()
+      holding_args=(--run "$source")
+    fi
   fi
   if [ -f "runs/$output/evaluation.json" ]; then
     check_report "runs/$output/evaluation.json"
@@ -74,7 +79,7 @@ evaluate_all() {
     check_report "runs/$output/classifier.json"
     check_outputs "runs/$output/classifier_table.tex"
     echo "== classifier already evaluated"
-  elif [ -z "$source" ] || [ "$action" = reproduce ]; then
+  elif [ -z "$source" ] || [ "$action" = reproduce ] || [ "$paper_models" -eq 1 ]; then
     "$PY" stages/2_classifier_guidance/classifier.py --name "$output" --test ${clf_args[@]+"${clf_args[@]}"}
   fi
   if [ -f "runs/$output/sweep_evaluation.json" ]; then
@@ -92,6 +97,39 @@ evaluate_all() {
     "$PY" stages/3_runway_guidance/evaluate.py --name "$output" ${args[@]+"${args[@]}"}
   fi
   "$PY" scripts/make_paper_figures.py --name "$output" ${args[@]+"${args[@]}"}
+}
+
+generate_local() {
+  check_name "$name"; check_name "$name-eval"
+  local dir="runs/$name" a scale missing_scales=""
+  for a in eham lszh; do
+    if [ -f "$dir/samples_$a.npz" ]; then
+      check_outputs "$dir/generate_$a.json"
+      echo "== $a already sampled"
+    else
+      "$PY" stages/1_unconditional/generate.py --airport "$a" --name "$name" --reference
+    fi
+  done
+  if [ -f "$dir/sweep_samples.npz" ]; then
+    check_outputs "$dir/sweep.json"
+    echo "== holding already sampled"
+  else
+    "$PY" stages/2_classifier_guidance/generate.py --name "$name" --reference
+  fi
+  for scale in 0 100 300 800; do
+    if [ -f "$dir/runway_scale_$scale.npz" ]; then
+      check_outputs "$dir/runway_scale_$scale.json"
+      echo "== runway scale $scale already sampled"
+    else
+      missing_scales="$missing_scales $scale"
+    fi
+  done
+  if [ -n "$missing_scales" ]; then
+    "$PY" stages/3_runway_guidance/generate.py --name "$name" --reference --scales $missing_scales
+  fi
+  # Samples are new; both classifiers still come from the paper artifacts.
+  evaluate_all "$name-eval" "$name" 1
+  echo "GENERATION_COMPLETE: runs/$name and runs/$name-eval"
 }
 
 train_local() {
@@ -245,6 +283,7 @@ case "$mode:$action" in
   local:status) status ;;
   local:train) train_local ;;
   local:reproduce) reproduce ;;
+  local:generate) generate_local ;;
   sbatch:train) write_sbatch ;;
   *) usage ;;
 esac
