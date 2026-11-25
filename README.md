@@ -47,6 +47,10 @@ plain GitHub checkout without downloading research artifacts. The data-driven
 results and all three method diagrams are rebuilt with `run.sh local reproduce`.
 The seven manuscript PDFs and PNG previews go to `runs/NAME/paper_figures/`,
 using the original drawing code, layout, colours, and sample selection.
+The altitude-distribution and vertical-profile figure added in revision,
+`unconditional_altitude_paper`, is drawn there too by
+[`paper/altitude.py`](paper/altitude.py). It is built only after its JS/TV
+distances match the altitude entries of the unconditional evaluation.
 
 ## Setup
 
@@ -108,9 +112,9 @@ uv run bash run.sh local smoke                             # short integration c
 stage measurements, LaTeX tables and result figures from the fixed samples,
 classifiers, compact validation/test references, and frozen training-derived
 histogram edges in the paper-artifacts archive. It also rebuilds all seven
-manuscript figures, including the method diagrams and the combined guided
-motion panel. It does not compile the manuscript. It reports the
-paper's nearest-neighbour values from the frozen record: recalculating those
+submitted manuscript figures, including the method diagrams and the combined
+guided motion panel, and the altitude figure added in revision. It does not
+compile the manuscript. It reports the paper's nearest-neighbour values from the frozen record: recalculating those
 values needs the full training data. Outputs go to a new timestamped folder
 under `runs/`; use `--name` to choose an output name.
 

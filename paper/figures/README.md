@@ -19,7 +19,7 @@ references, and frozen metric spaces from the 4TU paper-artifacts archive:
 
 Use `uv run bash run.sh local reproduce` after installing the paper-artifacts
 archive. That command rebuilds the reported analyses, tables, stage result
-figures, and all seven manuscript figures. The latter go to
+figures, all seven manuscript figures, and the revision figure described below. The latter go to
 `runs/NAME/paper_figures/` with the filenames expected by the manuscript.
 Their layout, colours, and sample selection follow the original drawing code.
 PDF metadata and rendering can vary across library versions, so file hashes
@@ -38,3 +38,23 @@ The original combined motion script measures validation after the float32
 scale/unscale round trip and test directly from the prepared array. That
 convention is retained here, alongside the original 1 Hz processing, shading,
 axis windows, and full-population KDE normalisation.
+
+## Figure added in revision
+
+`altitude.py` draws `unconditional_altitude_paper`, the altitude distributions
+and vertical profiles of unconditional traffic at EHAM and LSZH. It uses only
+the fixed paper samples and the compact references in the paper-artifacts
+archive, so it needs no new data, training or sampling.
+
+The right-hand panels are the histograms behind the altitude rows of the
+unconditional table. They use every stored altitude sample of the generated,
+validation and test populations, on the frozen training-derived 80-bin ruler.
+`scripts/make_paper_figures.py` recomputes their JS/TV distances and refuses
+to draw the figure unless they match the evaluation report. The left-hand
+panels align each flight on its final stored point. They show the median and
+the 10--90% range of altitude against time remaining, drawn while each
+population keeps at least 10% of its flights. The companion
+`unconditional_altitude_paper.json` records these settings and the distances.
+
+This figure is not part of the submitted Overleaf export, so no snapshot of it
+is kept in this folder yet.

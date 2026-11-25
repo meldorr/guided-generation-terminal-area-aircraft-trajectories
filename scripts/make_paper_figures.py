@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Rebuild the seven manuscript figures with their original drawing code.
+"""Rebuild the manuscript figures with their drawing code.
+
+The seven submitted figures keep their original drawing code. The altitude
+figure was added in revision; its JS/TV distances are checked against the
+unconditional evaluation before anything is drawn.
 
 Run after the stage evaluations, or pass --diagrams-only without artifacts.
 Outputs go to runs/NAME/paper_figures/ and never replace submitted snapshots.
@@ -8,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -17,11 +22,18 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 from model import config as C
 from model.data import load, load_paper_evaluation
-from paper import architecture, holding, motion, occupancy, overview, passage, runway
+from paper import (altitude, architecture, holding, motion, occupancy, overview,
+                   passage, runway)
 
 DIAGRAMS = ("methodology_overview", "tcn_unet_architecture", "runway-passage-diagram")
 RESULTS = ("unconditional_occupancy_paper", "holding_sweep_classifier_lszh",
-           "stage41_panels_with_test_eham", "conditioned_kinematics_paper")
+           "stage41_panels_with_test_eham", "conditioned_kinematics_paper",
+           altitude.STEM)
+
+#: The altitude figure recomputes the table's histograms from the same arrays
+#: and ruler, so its distances should equal the report's. The tolerance only
+#: absorbs floating-point order differences; the table prints three decimals.
+ALTITUDE_TOLERANCE = 1e-9
 
 
 def checked_report(path: Path, reference: bool) -> dict:
@@ -35,6 +47,19 @@ def checked_report(path: Path, reference: bool) -> dict:
     if failures:
         raise SystemExit(f"Evaluation failed in {path}: {failures}")
     return doc
+
+
+def checked_altitude(measured: dict, evaluation: dict) -> None:
+    """Refuse an altitude figure whose distances differ from the table's."""
+    for airport, pairs in measured.items():
+        reported = evaluation["airports"][airport]["measures"]["altitude"]
+        for pair, values in pairs.items():
+            for key in ("js", "tv"):
+                if not math.isclose(values[key], reported[pair][key],
+                                    rel_tol=0.0, abs_tol=ALTITUDE_TOLERANCE):
+                    raise SystemExit(
+                        f"Altitude figure {airport} {pair} {key} = {values[key]!r} "
+                        f"differs from the evaluation report {reported[pair][key]!r}.")
 
 
 def checked_sample(path: Path, expected_hash: str) -> np.ndarray:
@@ -98,6 +123,9 @@ def main() -> None:
             else:
                 populations[airport]["train"] = d["parts"]["train"]
 
+        checked_altitude(altitude.measure(populations, cfg, reference),
+                         reports["evaluation"])
+
         h_report = reports["sweep_evaluation"]
         h_path = ROOT / h_report["sweep"]["path"]
         if C.sha256(h_path) != h_report["sweep"]["sha256"]:
@@ -124,6 +152,7 @@ def main() -> None:
         build(out)
     if not a.diagrams_only:
         occupancy.build(out, populations, cfg, reference)
+        altitude.build(out, populations, cfg, reference)
         holding.build(out, holding_samples, probabilities,
                       h_report["evaluator"]["threshold"], data["lszh"], cfg["seed"])
         geometry = json.loads((ROOT / cfg["runway"]["geometry"]).read_text())["runways"]
